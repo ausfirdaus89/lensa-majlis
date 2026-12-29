@@ -6,6 +6,8 @@
   <title>Lensa Tetamu • Normaisarah Shahirah &amp; Mohamad Firdaus</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -713,7 +715,6 @@
     }
     .lightbox.open { opacity: 1; visibility: visible; pointer-events: auto; }
 
-    /* Mod Skrin Penuh Penuh Tepi-ke-Tepi untuk Video Potret */
     .lightbox.is-video-mode {
       padding: calc(10px + var(--safe-top)) 0 calc(12px + var(--safe-bottom));
     }
@@ -796,7 +797,6 @@
       box-shadow: 0 18px 50px rgba(0,0,0,0.5);
     }
 
-    /* Overlay Loading Semasa Strim Blok Video */
     .lb-video-loader {
       display: none;
       position: absolute;
@@ -1148,8 +1148,9 @@
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyPz9Oc1Aj4aBUt2QG0cbK0LbPq7zz1haXVq8HfFaI4KFKzzuM_dlLHVeq4CMJk_UsH/exec';
     const MAX_VIDEO_MB = 100;
-    const STREAM_MAX_MB = 60; // Had strim terus dalam memori pelayar
-    const VIDEO_CHUNK_BYTES = 4 * 1024 * 1024; // 4MB per blok selari
+    const STREAM_MAX_MB = 65;
+    const VIDEO_CHUNK_BYTES = 2 * 1024 * 1024; // 2MB per blok supaya 6 sambungan selari berjalan serentak
+    const PREFETCH_MAX_MB = 25; // Pramuat senyap untuk video bawah 25MB
 
     // ================= 1. PARTIKEL BUNGA =================
     (function initAmbientPetals() {
@@ -1208,7 +1209,10 @@
     let isUploading = false;
     let activeLightboxIdx = 0;
     let lightboxLoadToken = 0;
+    let activeLightboxVideoId = '';
+
     const videoBlobCache = new Map();
+    const videoJobs = new Map(); // Kongsi muat turun sedang berjalan antara pramuat & klik Lightbox
 
     const cameraPhotoInput = document.getElementById('cameraPhotoInput');
     const cameraVideoInput = document.getElementById('cameraVideoInput');
@@ -1441,7 +1445,16 @@
       }
     });
 
-    // ================= 4. MUAT & PAPAR GALERI =================
+    // ================= 4. MUAT & PAPAR GALERI + SMART PRELOAD =================
+    function warmVideoOnTouch(idx) {
+      const item = galleryItems[idx];
+      if (!item || item.mediaType !== 'video' || item.localPreview) return;
+      if (videoBlobCache.has(item.id) || videoJobs.has(item.id)) return;
+      if (item.size > 0 && item.size <= PREFETCH_MAX_MB * 1024 * 1024) {
+        startOrJoinVideoJob(item, 4, null).catch(() => {});
+      }
+    }
+
     function renderGallery() {
       const container = document.getElementById('galleryContainer');
       const countEl = document.getElementById('photoCountText');
@@ -1481,8 +1494,12 @@
               `;
             }
 
+            const warmAttrs = isVideo
+              ? `onpointerenter="warmVideoOnTouch(${idx})" ontouchstart="warmVideoOnTouch(${idx})"`
+              : '';
+
             return `
-              <article class="polaroid-card" onclick="openLightbox(${idx})">
+              <article class="polaroid-card" ${warmAttrs} onclick="openLightbox(${idx})">
                 <div class="polaroid-thumb-wrap">
                   ${mediaHtml}
                   ${isVideo ? `
@@ -1517,6 +1534,18 @@
         if (!json.ok) throw new Error(json.error || 'Gagal memuatkan galeri.');
         galleryItems = Array.isArray(json.items) ? json.items : [];
         renderGallery();
+
+        // Pramuat secara senyap video paling terkini di latar belakang supaya sedia dimainkan
+        const latestVid = galleryItems.find(
+          it => it.mediaType === 'video' && !it.localPreview && it.size > 0 && it.size <= PREFETCH_MAX_MB * 1024 * 1024
+        );
+        if (latestVid && !videoBlobCache.has(latestVid.id) && !videoJobs.has(latestVid.id)) {
+          setTimeout(() => {
+            if (!document.getElementById('lightbox').classList.contains('open')) {
+              startOrJoinVideoJob(latestVid, 3, null).catch(() => {});
+            }
+          }, 900);
+        }
       } catch (err) {
         document.getElementById('galleryContainer').innerHTML = `
           <div class="state-box">${esc(err.message || 'Gagal memuatkan galeri.')}</div>
@@ -1526,7 +1555,7 @@
       }
     }
 
-    // ================= 5. PENSTRIMAN BLOK VIDEO KE BLOB ASLI =================
+    // ================= 5. PENSTRIMAN BLOK SELARI (6X PARALLEL + SHARED JOB) =================
     async function base64ToArrayBuffer(b64) {
       try {
         const res = await fetch('data:application/octet-stream;base64,' + b64);
@@ -1540,81 +1569,118 @@
       }
     }
 
-    async function fetchVideoAsBlobUrl(item, token, onProgress) {
-      if (videoBlobCache.has(item.id)) {
-        return videoBlobCache.get(item.id);
-      }
-
-      let totalSize = Number(item.size || 0);
-      let mimeType = item.mimeType || 'video/mp4';
-
-      if (!totalSize) {
-        const metaRes = await fetch(`${APPS_SCRIPT_URL}?action=videoMeta&id=${encodeURIComponent(item.id)}`);
-        const metaJson = await metaRes.json();
-        if (!metaJson.ok) throw new Error(metaJson.error || 'Gagal mendapatkan maklumat video.');
-        totalSize = Number(metaJson.meta.size || 0);
-        mimeType = metaJson.meta.mimeType || mimeType;
-      }
-
-      if (!totalSize || totalSize > STREAM_MAX_MB * 1024 * 1024) {
-        throw new Error('VIDEO_TOO_LARGE');
-      }
-
-      const ranges = [];
-      for (let start = 0; start < totalSize; start += VIDEO_CHUNK_BYTES) {
-        const end = Math.min(totalSize - 1, start + VIDEO_CHUNK_BYTES - 1);
-        ranges.push({ index: ranges.length, start, end, size: end - start + 1 });
-      }
-
-      const buffers = new Array(ranges.length);
-      let loadedBytes = 0;
-      let cursor = 0;
-      const concurrency = Math.min(3, ranges.length);
-
-      async function worker() {
-        while (cursor < ranges.length) {
-          if (token !== lightboxLoadToken) return;
-          const job = ranges[cursor++];
-          const url = `${APPS_SCRIPT_URL}?action=videoChunk&id=${encodeURIComponent(item.id)}&start=${job.start}&end=${job.end}`;
-          const res = await fetch(url);
-          const json = await res.json();
-          if (!json.ok) throw new Error(json.error || 'Gagal memuatkan strim video.');
-          if (token !== lightboxLoadToken) return;
-
-          buffers[job.index] = await base64ToArrayBuffer(json.data);
-          loadedBytes += job.size;
-          if (onProgress) {
-            onProgress(Math.min(99, Math.round((loadedBytes / totalSize) * 100)));
-          }
-        }
-      }
-
-      const workers = [];
-      for (let w = 0; w < concurrency; w++) workers.push(worker());
-      await Promise.all(workers);
-
-      if (token !== lightboxLoadToken) return '';
-
-      // Serasikan video .MOV iPhone supaya turut lancar di Android Chrome
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      let resolvedMime = mimeType;
-      if (!isIOS && resolvedMime === 'video/quicktime') {
-        resolvedMime = 'video/mp4';
-      }
-
-      const blob = new Blob(buffers, { type: resolvedMime });
-      const blobUrl = URL.createObjectURL(blob);
-
-      // Hadkan cache memori kepada 6 video terkini supaya RAM telefon kekal ringan
+    function storeVideoInCache(fileId, blobUrl) {
       if (videoBlobCache.size >= 6) {
         const oldestKey = videoBlobCache.keys().next().value;
         const oldUrl = videoBlobCache.get(oldestKey);
         if (oldUrl) URL.revokeObjectURL(oldUrl);
         videoBlobCache.delete(oldestKey);
       }
-      videoBlobCache.set(item.id, blobUrl);
-      return blobUrl;
+      videoBlobCache.set(fileId, blobUrl);
+    }
+
+    function startOrJoinVideoJob(item, desiredConcurrency, onProgress) {
+      if (videoBlobCache.has(item.id)) {
+        if (onProgress) onProgress(100);
+        return Promise.resolve(videoBlobCache.get(item.id));
+      }
+
+      // Jika pramuat sedang berjalan, terus sambung pada muat turun tersebut tanpa mula dari 0%
+      if (videoJobs.has(item.id)) {
+        const existingJob = videoJobs.get(item.id);
+        if (onProgress) {
+          onProgress(existingJob.pct);
+          existingJob.listeners.add(onProgress);
+        }
+        return existingJob.promise;
+      }
+
+      const job = {
+        id: item.id,
+        pct: 5,
+        cancelled: false,
+        listeners: new Set()
+      };
+      if (onProgress) job.listeners.add(onProgress);
+
+      const notify = pct => {
+        job.pct = pct;
+        job.listeners.forEach(fn => {
+          try { fn(pct); } catch (e) {}
+        });
+      };
+
+      job.promise = (async () => {
+        try {
+          let totalSize = Number(item.size || 0);
+          let mimeType = item.mimeType || 'video/mp4';
+
+          if (!totalSize) {
+            const metaRes = await fetch(`${APPS_SCRIPT_URL}?action=videoMeta&id=${encodeURIComponent(item.id)}`);
+            const metaJson = await metaRes.json();
+            if (!metaJson.ok) throw new Error(metaJson.error || 'Gagal mendapatkan maklumat video.');
+            totalSize = Number(metaJson.meta.size || 0);
+            mimeType = metaJson.meta.mimeType || mimeType;
+            item.size = totalSize;
+            item.mimeType = mimeType;
+          }
+
+          if (!totalSize || totalSize > STREAM_MAX_MB * 1024 * 1024) {
+            throw new Error('VIDEO_TOO_LARGE');
+          }
+
+          const ranges = [];
+          for (let start = 0; start < totalSize; start += VIDEO_CHUNK_BYTES) {
+            const end = Math.min(totalSize - 1, start + VIDEO_CHUNK_BYTES - 1);
+            ranges.push({ index: ranges.length, start, end, size: end - start + 1 });
+          }
+
+          const buffers = new Array(ranges.length);
+          let loadedBytes = 0;
+          let cursor = 0;
+          const workerCount = Math.min(desiredConcurrency || 6, ranges.length);
+
+          async function worker() {
+            while (cursor < ranges.length) {
+              if (job.cancelled) return;
+              const part = ranges[cursor++];
+              const url = `${APPS_SCRIPT_URL}?action=videoChunk&id=${encodeURIComponent(item.id)}&start=${part.start}&end=${part.end}`;
+              const res = await fetch(url);
+              const json = await res.json();
+              if (!json.ok) throw new Error(json.error || 'Gagal memuatkan strim video.');
+              if (job.cancelled) return;
+
+              buffers[part.index] = await base64ToArrayBuffer(json.data);
+              loadedBytes += part.size;
+              notify(Math.min(99, Math.round((loadedBytes / totalSize) * 100)));
+            }
+          }
+
+          const workers = [];
+          for (let w = 0; w < workerCount; w++) workers.push(worker());
+          await Promise.all(workers);
+
+          if (job.cancelled) return '';
+
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          let resolvedMime = mimeType;
+          if (!isIOS && resolvedMime === 'video/quicktime') {
+            resolvedMime = 'video/mp4';
+          }
+
+          const blob = new Blob(buffers, { type: resolvedMime });
+          const blobUrl = URL.createObjectURL(blob);
+          storeVideoInCache(item.id, blobUrl);
+          notify(100);
+          return blobUrl;
+        } finally {
+          videoJobs.delete(item.id);
+        }
+      })();
+
+      videoJobs.set(item.id, job);
+      return job.promise;
     }
 
     // ================= 6. LIGHTBOX (FOTO & FULL-SCREEN VIDEO ASLI) =================
@@ -1627,8 +1693,19 @@
     const lbLoaderText = document.getElementById('lbLoaderText');
     const lbExternalBtn = document.getElementById('lbExternalBtn');
 
-    function resetLightboxMedia() {
+    function resetLightboxMedia(cancelPreviousVideo = false) {
       lightboxLoadToken++;
+
+      // Jika pengguna tukar ke gambar/video lain semasa muat turun masih awal (<65%), batalkan supaya jalur lebar fokus pada item baharu
+      if (cancelPreviousVideo && activeLightboxVideoId && videoJobs.has(activeLightboxVideoId)) {
+        const runningJob = videoJobs.get(activeLightboxVideoId);
+        if (runningJob && runningJob.pct < 65) {
+          runningJob.cancelled = true;
+          videoJobs.delete(activeLightboxVideoId);
+        }
+      }
+      activeLightboxVideoId = '';
+
       lbEl.classList.remove('is-video-mode');
       lbFsBtn.style.display = 'none';
 
@@ -1680,7 +1757,7 @@
     }
 
     function closeLightbox() {
-      resetLightboxMedia();
+      resetLightboxMedia(false);
       lbEl.classList.remove('open');
       document.body.classList.remove('modal-locked');
     }
@@ -1693,7 +1770,7 @@
       const item = galleryItems[activeLightboxIdx];
       if (!item) return;
 
-      resetLightboxMedia();
+      resetLightboxMedia(true);
       const myToken = lightboxLoadToken;
 
       document.getElementById('lbCounter').textContent = `${activeLightboxIdx + 1} / ${galleryItems.length}`;
@@ -1705,6 +1782,7 @@
 
       if (item.mediaType === 'video') {
         lbEl.classList.add('is-video-mode');
+        activeLightboxVideoId = item.id;
 
         const playBlobInNativePlayer = blobUrl => {
           if (myToken !== lightboxLoadToken || !blobUrl) return;
@@ -1731,15 +1809,17 @@
           return;
         }
 
-        // Paparkan thumbnail di belakang sementara blok video dimuatkan
         lbImg.style.display = 'block';
         lbImg.src = item.thumbUrl;
         lbVideoLoader.classList.add('active');
-        lbLoaderText.textContent = 'Memuatkan video... 5%';
+        const initialPct = videoJobs.has(item.id) ? videoJobs.get(item.id).pct : 5;
+        lbLoaderText.textContent = `Memuatkan video... ${initialPct}%`;
 
         try {
-          const blobUrl = await fetchVideoAsBlobUrl(item, myToken, pct => {
-            lbLoaderText.textContent = `Memuatkan video... ${pct}%`;
+          const blobUrl = await startOrJoinVideoJob(item, 6, pct => {
+            if (myToken === lightboxLoadToken) {
+              lbLoaderText.textContent = `Memuatkan video... ${pct}%`;
+            }
           });
           playBlobInNativePlayer(blobUrl);
         } catch (err) {
@@ -1776,7 +1856,6 @@
       syncLightbox();
     }
 
-    // Elakkan terswipe tukar gambar semasa tetamu tengah tarik bar masa (timeline) video
     let touchStartX = 0;
     let touchStartY = 0;
     let ignoreSwipe = false;
