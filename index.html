@@ -695,13 +695,13 @@
       min-height: 16px;
     }
 
-    /* ================= LIGHTBOX (FOTO & VIDEO) ================= */
+    /* ================= LIGHTBOX (FOTO & FULL-SCREEN VIDEO POTRET) ================= */
     .lightbox {
       position: fixed;
       inset: 0;
       height: 100dvh;
       z-index: 1500;
-      background: rgba(14, 13, 12, 0.96);
+      background: rgba(10, 9, 8, 0.98);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -712,9 +712,78 @@
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
     .lightbox.open { opacity: 1; visibility: visible; pointer-events: auto; }
-    .lb-top { display: flex; justify-content: space-between; align-items: center; color: #e6e2dc; font-size: 12.5px; }
+
+    /* Mod Skrin Penuh untuk Video Potret di Telefon */
+    .lightbox.is-video-mode {
+      padding: calc(10px + var(--safe-top)) 0 calc(12px + var(--safe-bottom));
+    }
+    .lightbox.is-video-mode .lb-top {
+      padding: 0 14px;
+    }
+    .lightbox.is-video-mode .lb-stage {
+      margin: 6px 0;
+      width: 100%;
+    }
+    .lightbox.is-video-mode .lb-video {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 0;
+      object-fit: contain;
+      background: #000000;
+    }
+    .lightbox.is-video-mode .lb-iframe {
+      width: 100%;
+      height: 100%;
+      max-width: 520px;
+      border-radius: 0;
+    }
+    .lightbox.is-video-mode .lb-caption-box {
+      width: calc(100% - 24px);
+      padding: 9px 14px;
+    }
+
+    .lb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: #e6e2dc;
+      font-size: 12.5px;
+      z-index: 10;
+    }
+    .lb-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
     .lb-counter { background: rgba(255,255,255,0.12); padding: 5px 12px; border-radius: 999px; }
-    .lb-close { width: 38px; height: 38px; border-radius: 999px; border: none; background: rgba(255,255,255,0.1); color: #ffffff; font-size: 20px; cursor: pointer; }
+    .lb-fs-btn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lb-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+      font-size: 20px;
+      cursor: pointer;
+    }
     .lb-stage {
       position: relative;
       flex: 1;
@@ -732,8 +801,8 @@
       box-shadow: 0 18px 50px rgba(0,0,0,0.5);
     }
     .lb-iframe {
-      width: min(92vw, 720px);
-      height: min(64dvh, 480px);
+      width: min(94vw, 440px);
+      height: min(72dvh, 640px);
       border: none;
       border-radius: 12px;
       background: #000000;
@@ -744,17 +813,17 @@
       top: 50%;
       transform: translateY(-50%);
       z-index: 6;
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 999px;
       border: none;
-      background: rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.16);
       color: #ffffff;
       font-size: 22px;
       cursor: pointer;
     }
-    .lb-prev { left: 4px; }
-    .lb-next { right: 4px; }
+    .lb-prev { left: 6px; }
+    .lb-next { right: 6px; }
     .lb-caption-box {
       max-width: 520px;
       width: 100%;
@@ -765,10 +834,11 @@
       padding: 12px 16px;
       color: #f5f2ed;
       text-align: center;
+      z-index: 10;
     }
     .lb-author { font-weight: 700; font-size: 13.5px; color: #dfc9a3; }
     .lb-time { font-size: 11px; color: #aba59c; margin-left: 6px; }
-    .lb-text { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: #ffffff; white-space: pre-line; }
+    .lb-text { margin: 5px 0 0; font-size: 13px; line-height: 1.45; color: #ffffff; white-space: pre-line; }
   </style>
 </head>
 <body>
@@ -1009,11 +1079,14 @@
     </div>
   </div>
 
-  <!-- LIGHTBOX (SOKONG FOTO & VIDEO) -->
+  <!-- LIGHTBOX (SOKONG FOTO & FULL-SCREEN VIDEO POTRET) -->
   <div class="lightbox" id="lightbox" onclick="handleLightboxBackdrop(event)">
     <div class="lb-top">
       <span class="lb-counter" id="lbCounter">1 / 1</span>
-      <button type="button" class="lb-close" onclick="closeLightbox()" aria-label="Tutup">✕</button>
+      <div class="lb-top-right">
+        <button type="button" class="lb-fs-btn" id="lbFsBtn" onclick="enterVideoFullscreen(event)">⛶ Skrin Penuh</button>
+        <button type="button" class="lb-close" onclick="closeLightbox()" aria-label="Tutup">✕</button>
+      </div>
     </div>
 
     <div class="lb-stage" id="lbStage">
@@ -1035,7 +1108,7 @@
 
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyPz9Oc1Aj4aBUt2QG0cbK0LbPq7zz1haXVq8HfFaI4KFKzzuM_dlLHVeq4CMJk_UsH/exec';
-    const MAX_VIDEO_MB = 100; // Had saiz maksimum video (MB)
+    const MAX_VIDEO_MB = 100;
     const isInsideAppsScript = Boolean(window.google && google.script && google.script.run);
 
     // ================= 1. PARTIKEL BUNGA =================
@@ -1325,7 +1398,7 @@
 
         if (newItem) {
           newItem.localPreview = previewObjectUrl;
-          previewObjectUrl = ''; // Kekalkan URL untuk paparan lokal kad baharu
+          previewObjectUrl = '';
           galleryItems.unshift(newItem);
           renderGallery();
         }
@@ -1438,14 +1511,19 @@
       }
     }
 
-    // ================= 5. LIGHTBOX (FOTO & VIDEO) =================
+    // ================= 5. LIGHTBOX (FOTO & FULL-SCREEN VIDEO POTRET) =================
+    const lbEl = document.getElementById('lightbox');
     const lbImg = document.getElementById('lbImg');
     const lbVideo = document.getElementById('lbVideo');
     const lbIframe = document.getElementById('lbIframe');
+    const lbFsBtn = document.getElementById('lbFsBtn');
 
     function resetLightboxMedia() {
+      lbEl.classList.remove('is-video-mode');
+      lbFsBtn.style.display = 'none';
       lbImg.style.display = 'none';
       lbImg.src = '';
+      lbVideo.onerror = null;
       lbVideo.pause();
       lbVideo.style.display = 'none';
       lbVideo.src = '';
@@ -1453,17 +1531,30 @@
       lbIframe.src = '';
     }
 
+    function enterVideoFullscreen(e) {
+      if (e) e.stopPropagation();
+      if (lbVideo.style.display !== 'none') {
+        if (lbVideo.webkitEnterFullscreen) {
+          lbVideo.webkitEnterFullscreen(); // iPhone / iOS Safari native fullscreen
+        } else if (lbVideo.requestFullscreen) {
+          lbVideo.requestFullscreen().catch(() => {});
+        }
+      } else if (lbIframe.style.display !== 'none' && lbIframe.requestFullscreen) {
+        lbIframe.requestFullscreen().catch(() => {});
+      }
+    }
+
     function openLightbox(idx) {
       if (!galleryItems[idx]) return;
       activeLightboxIdx = idx;
       syncLightbox();
-      document.getElementById('lightbox').classList.add('open');
+      lbEl.classList.add('open');
       document.body.classList.add('modal-locked');
     }
 
     function closeLightbox() {
       resetLightboxMedia();
-      document.getElementById('lightbox').classList.remove('open');
+      lbEl.classList.remove('open');
       document.body.classList.remove('modal-locked');
     }
 
@@ -1478,13 +1569,23 @@
       resetLightboxMedia();
 
       if (item.mediaType === 'video') {
+        lbEl.classList.add('is-video-mode');
+        lbFsBtn.style.display = 'inline-flex';
+
         if (item.localPreview) {
           lbVideo.style.display = 'block';
           lbVideo.src = item.localPreview;
           lbVideo.play().catch(() => {});
         } else {
-          lbIframe.style.display = 'block';
-          lbIframe.src = item.previewUrl;
+          // Cuba guna pemain video asli telefon dahulu (lebih kemas & sokong fullscreen potret)
+          lbVideo.style.display = 'block';
+          lbVideo.onerror = () => {
+            lbVideo.style.display = 'none';
+            lbVideo.src = '';
+            lbIframe.style.display = 'block';
+            lbIframe.src = item.previewUrl;
+          };
+          lbVideo.src = `https://drive.google.com/uc?export=download&id=${item.id}`;
         }
       } else {
         lbImg.style.display = 'block';
@@ -1521,7 +1622,6 @@
     }
 
     let touchStartX = 0;
-    const lbEl = document.getElementById('lightbox');
     lbEl.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
     lbEl.addEventListener('touchend', e => {
       const dx = e.changedTouches[0].clientX - touchStartX;
