@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Lensa Tetamu • Normaisarah Shahirah &amp; Mohamad Firdaus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #f3f1ed;
+      --panel: #f8f7f4;
+      --ink: #4a4640;
+      --muted: #847f77;
+      --champagne: #a6906a;
+      --champagne-dark: #8c7753;
+      --arch-border: #ffffff;
+      --card-max: 480px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: #e6e3dd;
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.modal-locked {
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    /* Animasi Masuk Smooth (Zero Jerk) */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate3d(0, 16px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .smooth-enter {
+      animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .smooth-enter-delay {
+      animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    }
+
+    /* ================= PARTIKEL BUNGA & PERCIKAN ================= */
+    .ambient-petals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      overflow: hidden;
+    }
+    .amb-petal {
+      position: absolute;
+      top: -32px;
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: petalFall linear infinite;
+    }
+    @keyframes petalFall {
+      0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: var(--max-op, 0.5); }
+      85% { opacity: var(--max-op, 0.5); }
+      100% { transform: translate3d(var(--drift, 35px), 106dvh, 0) rotate(360deg); opacity: 0; }
+    }
+
+    .burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2000;
+      overflow: hidden;
+    }
+    .burst-floret {
+      position: absolute;
+      width: var(--sz, 16px);
+      height: var(--sz, 16px);
+      margin-left: calc(var(--sz, 16px) * -0.5);
+      margin-top: calc(var(--sz, 16px) * -0.5);
+      will-change: transform, opacity;
+      animation: floretBurst var(--dur, 1050ms) cubic-bezier(0.16, 0.86, 0.32, 1) forwards;
+    }
+    @keyframes floretBurst {
+      0% { transform: translate3d(0, 0, 0) scale(0.25) rotate(0deg); opacity: 1; }
+      55% { opacity: 0.95; }
+      100% { transform: translate3d(var(--tx), var(--ty), 0) scale(var(--sc, 1)) rotate(var(--rot)); opacity: 0; }
+    }
+
+    @keyframes floralFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(0.8deg); }
+    }
+    @keyframes floralFloatFlip {
+      0%, 100% { transform: rotate(180deg) translateY(0px); }
+      50% { transform: rotate(180.8deg) translateY(-4px); }
+    }
+
+    /* ================= KONTAINER UTAMA ================= */
+    .app {
+      width: 100%;
+      max-width: var(--card-max);
+      min-height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255,255,255,0.85), transparent 45%),
+        radial-gradient(circle at 85% 48%, rgba(255,255,255,0.7), transparent 50%),
+        radial-gradient(circle at 20% 85%, rgba(226,221,212,0.55), transparent 50%);
+      padding: calc(20px + var(--safe-top)) 0 calc(96px + var(--safe-bottom));
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      :root { --card-max: 650px; }
+      body { background: var(--bg-paper); }
+      .app {
+        margin: 18px auto 36px;
+        border-radius: 28px;
+        box-shadow: 0 24px 70px rgba(60, 54, 44, 0.12);
+      }
+    }
+
+    .torn-edge-left, .torn-edge-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 44px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.7;
+    }
+    .torn-edge-left { left: 0; }
+    .torn-edge-right { right: 0; transform: scaleX(-1); }
+
+    .floral-cluster {
+      position: absolute;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.94;
+      filter: drop-shadow(0 6px 12px rgba(74, 68, 58, 0.12));
+      animation: floralFloat 6.5s ease-in-out infinite;
+    }
+    .floral-cluster.flip {
+      animation: floralFloatFlip 7.2s ease-in-out infinite;
+    }
+
+    .text-safe {
+      position: relative;
+      z-index: 5;
+      text-shadow: 0 0 10px rgba(248, 247, 244, 0.95), 0 0 4px rgba(248, 247, 244, 0.95);
+    }
+
+    /* ================= HERO ARCH ================= */
+    .hero-wrap {
+      position: relative;
+      padding: 6px clamp(22px, 5vw, 38px) 18px;
+      z-index: 2;
+    }
+
+    .arch-card {
+      position: relative;
+      background: var(--panel);
+      border-radius: 210px 210px 26px 26px;
+      border: 2.5px solid var(--arch-border);
+      box-shadow:
+        0 18px 44px rgba(60, 54, 44, 0.11),
+        inset 0 2px 14px rgba(255,255,255,0.92),
+        0 0 0 1px rgba(166, 144, 106, 0.18);
+      padding: 44px 24px 30px;
+      text-align: center;
+      overflow: visible;
+    }
+
+    .hero-fl-tl { top: -18px; left: -20px; width: clamp(118px, 28vw, 175px); }
+    .hero-fl-br { bottom: -18px; right: -18px; width: clamp(112px, 26vw, 165px); }
+
+    .crown-sprig {
+      width: 44px;
+      height: 22px;
+      margin: 0 auto 10px;
+      display: block;
+      opacity: 0.85;
+      position: relative;
+      z-index: 5;
+    }
+
+    .kicker {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero-names {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(17px, 3.8vw, 24px);
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      color: var(--champagne);
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .hero-amp {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(22px, 3.6vw, 28px);
+      color: var(--muted);
+      display: inline-block;
+      margin: 0 6px;
+    }
+
+    .hero-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(15.5px, 2.6vw, 18px);
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 12px auto 20px;
+      max-width: 330px;
+    }
+
+    .action-grid {
+      position: relative;
+      z-index: 6;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .btn-capture, .btn-pick {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: 999px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-capture {
+      border: 1px solid rgba(166, 144, 106, 0.5);
+      background: linear-gradient(135deg, #b39f7d 0%, #8c7753 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 22px rgba(140, 119, 83, 0.26);
+    }
+
+    .btn-pick {
+      border: 1.2px solid rgba(166, 144, 106, 0.45);
+      background: #ffffff;
+      color: var(--champagne-dark);
+      box-shadow: 0 6px 16px rgba(60, 54, 44, 0.06);
+    }
+
+    .btn-capture:active, .btn-pick:active { transform: scale(0.96); }
+
+    .quality-badge {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(166, 144, 106, 0.12);
+      color: var(--champagne-dark);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    /* ================= GALERI & SKELETON SHIMMER ================= */
+    .gallery-wrap {
+      position: relative;
+      z-index: 5;
+      padding: 12px clamp(18px, 4.5vw, 32px) 24px;
+    }
+
+    .gallery-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+
+    .gallery-title-group h2 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(15px, 2.5vw, 18px);
+      letter-spacing: 0.1em;
+      color: var(--champagne-dark);
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .photo-count {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(166, 144, 106, 0.35);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--champagne-dark);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .refresh-btn.spinning svg { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .photo-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 8px 8px 14px;
+      border: 1px solid rgba(166, 144, 106, 0.15);
+    }
+    .skeleton-box {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 9px;
+      background: linear-gradient(90deg, #ece8e1 25%, #f6f4f0 50%, #ece8e1 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+    .skeleton-line {
+      height: 11px;
+      margin-top: 10px;
+      width: 68%;
+      border-radius: 6px;
+      background: #ece8e1;
+    }
+
+    .polaroid-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 8px 8px 12px;
+      border: 1px solid rgba(166, 144, 106, 0.2);
+      box-shadow: 0 8px 22px rgba(60, 54, 44, 0.07);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .polaroid-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(60, 54, 44, 0.12);
+    }
+
+    .polaroid-thumb-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #ebe7e0;
+      position: relative;
+    }
+    .polaroid-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .polaroid-thumb-wrap img.loaded { opacity: 1; }
+    .polaroid-card:hover .polaroid-thumb-wrap img { transform: scale(1.03); }
+
+    .polaroid-meta { padding: 9px 4px 0; }
+    .polaroid-author {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--champagne-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .polaroid-caption {
+      font-size: 12px;
+      color: var(--ink);
+      line-height: 1.45;
+      margin: 4px 0 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .polaroid-time {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .state-box {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px dashed rgba(166, 144, 106, 0.4);
+      border-radius: 18px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    /* ================= BAR TERAPUNG BAWAH ================= */
+    .floating-bar {
+      position: fixed;
+      bottom: calc(16px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      display: flex;
+      gap: 8px;
+      background: rgba(248, 247, 244, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(166, 144, 106, 0.35);
+      box-shadow: 0 12px 30px rgba(45, 40, 32, 0.18);
+    }
+    .fab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .fab-primary { background: var(--champagne-dark); color: #ffffff; }
+    .fab-secondary {
+      background: #ffffff;
+      color: var(--champagne-dark);
+      border: 1px solid rgba(166, 144, 106, 0.35);
+    }
+
+    /* ================= MODAL MUAT NAIK + LIVE PROGRESS BAR ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      height: 100dvh;
+      z-index: 1200;
+      background: rgba(28, 26, 23, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+    @media (min-width: 600px) {
+      .modal-overlay { align-items: center; padding: 20px; }
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .upload-dialog {
+      width: 100%;
+      max-width: 450px;
+      max-height: 90dvh;
+      background: var(--panel);
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(24px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (min-width: 600px) { .upload-dialog { border-radius: 22px; } }
+    .modal-overlay.open .upload-dialog { transform: translateY(0); }
+
+    .dialog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid rgba(166, 144, 106, 0.18);
+      background: #ffffff;
+    }
+    .dialog-title {
+      font-family: 'Cinzel', serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--champagne-dark);
+      margin: 0;
+    }
+    .dialog-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: #f3f1ed;
+      color: var(--ink);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .dialog-body {
+      padding: 16px 20px calc(20px + var(--safe-bottom));
+      overflow-y: auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    .preview-frame {
+      position: relative;
+      width: 100%;
+      max-height: 250px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #e9e5de;
+      border: 2px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(60, 54, 44, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-frame img {
+      width: 100%;
+      max-height: 250px;
+      object-fit: contain;
+      display: block;
+    }
+    .file-info-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(28, 26, 23, 0.68);
+      color: #ffffff;
+      font-size: 11px;
+      backdrop-filter: blur(4px);
+    }
+    .change-photo-chip {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(28, 26, 23, 0.72);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.2px solid #c2b299;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+    }
+    .field-input:focus, .field-textarea:focus {
+      border-color: var(--champagne-dark);
+      box-shadow: 0 0 0 3px rgba(166, 144, 106, 0.15);
+    }
+    .field-textarea { min-height: 80px; resize: vertical; line-height: 1.5; }
+
+    .progress-wrap {
+      display: none;
+      gap: 6px;
+    }
+    .progress-wrap.active { display: grid; }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e5dfd5;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b8a37e, #8c7753);
+      transition: width 0.2s ease;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--champagne-dark);
+      font-weight: 600;
+    }
+
+    .submit-upload-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #b39f7d 0%, #8c7753 100%);
+      color: #ffffff;
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(140, 119, 83, 0.25);
+    }
+    .submit-upload-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .status-note {
+      font-size: 12px;
+      text-align: center;
+      color: #b04a4a;
+      min-height: 16px;
+    }
+
+    /* ================= LIGHTBOX ================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      height: 100dvh;
+      z-index: 1500;
+      background: rgba(14, 13, 12, 0.96);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(14px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .lightbox.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .lb-top { display: flex; justify-content: space-between; align-items: center; color: #e6e2dc; font-size: 12.5px; }
+    .lb-counter { background: rgba(255,255,255,0.12); padding: 5px 12px; border-radius: 999px; }
+    .lb-close { width: 38px; height: 38px; border-radius: 999px; border: none; background: rgba(255,255,255,0.1); color: #ffffff; font-size: 20px; cursor: pointer; }
+    .lb-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; margin: 10px 0; }
+    .lb-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; box-shadow: 0 18px 50px rgba(0,0,0,0.5); }
+    .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 999px; border: none; background: rgba(255,255,255,0.12); color: #ffffff; font-size: 22px; cursor: pointer; }
+    .lb-prev { left: 4px; }
+    .lb-next { right: 4px; }
+    .lb-caption-box { max-width: 520px; width: 100%; margin: 0 auto; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px 16px; color: #f5f2ed; text-align: center; }
+    .lb-author { font-weight: 700; font-size: 13.5px; color: #dfc9a3; }
+    .lb-time { font-size: 11px; color: #aba59c; margin-left: 6px; }
+    .lb-text { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: #ffffff; white-space: pre-line; }
+  </style>
+</head>
+<body>
+
+  <!-- DEFINISI SVG BUNGA PEARL & CHAMPAGNE -->
+  <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
+    <defs>
+      <radialGradient id="pearlPetal" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="58%" stop-color="#f7f4ef" />
+        <stop offset="85%" stop-color="#e8e0d5" />
+        <stop offset="100%" stop-color="#d8cebf" />
+      </radialGradient>
+      <linearGradient id="iridescentLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+        <stop offset="32%" stop-color="#f4e6ea" stop-opacity="0.88" />
+        <stop offset="58%" stop-color="#e3eef2" stop-opacity="0.85" />
+        <stop offset="82%" stop-color="#f2eadc" stop-opacity="0.9" />
+        <stop offset="100%" stop-color="#dcd2c4" stop-opacity="0.85" />
+      </linearGradient>
+      <radialGradient id="pearlBead" cx="35%" cy="32%" r="65%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="55%" stop-color="#f5e6d3" />
+        <stop offset="100%" stop-color="#bfa786" />
+      </radialGradient>
+      <g id="tinyFloretWhite">
+        <ellipse cx="0" cy="-4.5" rx="2.1" ry="4.2" fill="#ffffff" />
+        <ellipse cx="0" cy="-4.5" rx="2.1" ry="4.2" transform="rotate(60)" fill="#ffffff" />
+        <ellipse cx="0" cy="-4.5" rx="2.1" ry="4.2" transform="rotate(120)" fill="#ffffff" />
+        <ellipse cx="0" cy="-4.5" rx="2.1" ry="4.2" transform="rotate(180)" fill="#ffffff" />
+        <ellipse cx="0" cy="-4.5" rx="2.1" ry="4.2" transform="rotate(240)" fill="#ffffff" />
+        <ellipse cx="0" cy="-4.5" rx="2.1" ry="4.2" transform="rotate(300)" fill="#ffffff" />
+        <circle cx="0" cy="0" r="1.7" fill="#d3bd97" />
+      </g>
+      <g id="tinyFloretGold">
+        <ellipse cx="0" cy="-4.5" rx="2.1" ry="4.2" fill="#cab38b" />
+        <ellipse cx="0" cy="-4.5" rx="2.1" ry="4.2" transform="rotate(60)" fill="#cab38b" />
+        <ellipse cx="0" cy="-4.5" rx="2.1" ry="4.2" transform="rotate(120)" fill="#cab38b" />
+        <ellipse cx="0" cy="-4.5" rx="2.1" ry="4.2" transform="rotate(180)" fill="#cab38b" />
+        <ellipse cx="0" cy="-4.5" rx="2.1" ry="4.2" transform="rotate(240)" fill="#cab38b" />
+        <ellipse cx="0" cy="-4.5" rx="2.1" ry="4.2" transform="rotate(300)" fill="#cab38b" />
+        <circle cx="0" cy="0" r="1.7" fill="#ffffff" />
+      </g>
+      <g id="silkBlossom">
+        <ellipse cx="0" cy="-18" rx="13" ry="18" fill="url(#pearlPetal)" stroke="#ece5dc" stroke-width="0.6" />
+        <ellipse cx="17" cy="-6" rx="13" ry="18" transform="rotate(72 17 -6)" fill="url(#pearlPetal)" stroke="#ece5dc" stroke-width="0.6" />
+        <ellipse cx="11" cy="15" rx="13" ry="18" transform="rotate(144 11 15)" fill="url(#pearlPetal)" stroke="#ece5dc" stroke-width="0.6" />
+        <ellipse cx="-11" cy="15" rx="13" ry="18" transform="rotate(216 -11 15)" fill="url(#pearlPetal)" stroke="#ece5dc" stroke-width="0.6" />
+        <ellipse cx="-17" cy="-6" rx="13" ry="18" transform="rotate(288 -17 -6)" fill="url(#pearlPetal)" stroke="#ece5dc" stroke-width="0.6" />
+        <circle cx="0" cy="0" r="6.5" fill="url(#pearlBead)" />
+        <circle cx="-2" cy="-2" r="2" fill="#ffffff" opacity="0.8" />
+      </g>
+      <g id="pearlCornerCluster">
+        <path d="M95,12 C72,48 56,88 52,145 C48,195 36,245 45,295" fill="none" stroke="#9e8866" stroke-width="1.25" stroke-linecap="round"/>
+        <path d="M56,95 C85,68 112,42 138,24" fill="none" stroke="#9e8866" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M52,150 C70,185 80,222 76,256" fill="none" stroke="#9e8866" stroke-width="1.05" stroke-linecap="round"/>
+        <path d="M48,122 C24,148 16,178 20,210" fill="none" stroke="#9e8866" stroke-width="1" stroke-linecap="round"/>
+        <path d="M62,92 C40,70 34,48 48,32 C64,46 72,68 62,92 Z" fill="url(#iridescentLeaf)" stroke="#ffffff" stroke-width="0.8"/>
+        <path d="M92,78 C108,54 128,44 144,52 C132,70 112,80 92,78 Z" fill="url(#iridescentLeaf)" stroke="#ffffff" stroke-width="0.8"/>
+        <path d="M54,132 C26,136 12,154 14,174 C34,168 48,152 54,132 Z" fill="url(#iridescentLeaf)" stroke="#ffffff" stroke-width="0.8"/>
+        <path d="M48,205 C24,216 16,238 24,256 C42,244 50,226 48,205 Z" fill="url(#iridescentLeaf)" stroke="#ffffff" stroke-width="0.8"/>
+        <circle cx="95" cy="12" r="3.5" fill="url(#pearlBead)" />
+        <circle cx="80" cy="24" r="3" fill="url(#pearlBead)" />
+        <circle cx="138" cy="24" r="3.4" fill="url(#pearlBead)" />
+        <circle cx="20" cy="210" r="3.2" fill="url(#pearlBead)" />
+        <circle cx="76" cy="256" r="3.2" fill="url(#pearlBead)" />
+        <circle cx="45" cy="295" r="3.4" fill="url(#pearlBead)" />
+        <use href="#silkBlossom" transform="translate(68, 108) scale(1.05)" />
+        <use href="#silkBlossom" transform="translate(82, 62) scale(0.52) rotate(24)" />
+        <use href="#silkBlossom" transform="translate(46, 162) scale(0.46) rotate(-18)" />
+      </g>
+    </defs>
+  </svg>
+
+  <div class="ambient-petals" id="ambientPetals" aria-hidden="true"></div>
+  <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
+
+  <!-- INPUT FAIL ASAL TANPA KOMPRESI -->
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+  <input type="file" id="galleryInput" accept="image/*" hidden />
+
+  <div class="app">
+    <svg class="torn-edge-left" preserveAspectRatio="none" viewBox="0 0 50 1000">
+      <path d="M0,0 L28,0 L24,45 L34,95 L20,160 L30,230 L18,310 L32,390 L22,470 L35,560 L19,650 L29,740 L21,830 L33,920 L24,1000 L0,1000 Z"
+            fill="#ebe8e2" filter="drop-shadow(2px 0 3px rgba(0,0,0,0.06))"/>
+    </svg>
+    <svg class="torn-edge-right" preserveAspectRatio="none" viewBox="0 0 50 1000">
+      <path d="M0,0 L26,0 L32,60 L19,130 L31,210 L22,290 L34,375 L20,460 L30,540 L22,630 L35,720 L18,810 L30,910 L23,1000 L0,1000 Z"
+            fill="#ebe8e2" filter="drop-shadow(2px 0 3px rgba(0,0,0,0.06))"/>
+    </svg>
+
+    <!-- 1. HERO ARCH -->
+    <header class="hero-wrap smooth-enter">
+      <div class="arch-card">
+        <svg class="floral-cluster hero-fl-tl" viewBox="0 0 180 315">
+          <use href="#pearlCornerCluster" />
+        </svg>
+        <svg class="floral-cluster flip hero-fl-br" viewBox="0 0 180 315">
+          <use href="#pearlCornerCluster" />
+        </svg>
+
+        <svg class="crown-sprig" viewBox="0 0 60 28" fill="none">
+          <path d="M12 22 C24 18, 36 12, 48 6" stroke="#8c7753" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="24" cy="14" r="2" fill="#a6906a"/>
+          <circle cx="34" cy="10" r="2.2" fill="#a6906a"/>
+          <circle cx="44" cy="7" r="1.8" fill="#a6906a"/>
+          <circle cx="30" cy="19" r="1.8" fill="#a6906a"/>
+          <circle cx="40" cy="15" r="2" fill="#a6906a"/>
+        </svg>
+
+        <div class="kicker text-safe">Lensa Tetamu • Walimatulurus</div>
+        <h1 class="hero-names text-safe">
+          NORMAISARAH SHAHIRAH
+          <span class="hero-amp">&amp;</span>
+          MOHAMAD FIRDAUS
+        </h1>
+
+        <p class="hero-desc text-safe">
+          Kongsi detik manis anda bersama kami. Setiap gambar disimpan dalam resolusi penuh asal sebagai kenangan abadi pengantin.
+        </p>
+
+        <div class="action-grid">
+          <button type="button" class="btn-capture" onclick="triggerCamera()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            Ambil Gambar
+          </button>
+
+          <button type="button" class="btn-pick" onclick="triggerGallery()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            Pilih Galeri
+          </button>
+        </div>
+
+        <span class="quality-badge text-safe">✨ Kualiti Asal Penuh • Sabtu, 27 Mac 2027</span>
+      </div>
+    </header>
+
+    <!-- 2. GALERI LIVE -->
+    <main class="gallery-wrap smooth-enter-delay">
+      <div class="gallery-toolbar">
+        <div class="gallery-title-group">
+          <h2 class="text-safe">GALERI KENANGAN</h2>
+          <div class="photo-count" id="photoCountText">Memuatkan galeri...</div>
+        </div>
+
+        <button type="button" class="refresh-btn" id="refreshBtn" onclick="loadGallery(true)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          Segarkan
+        </button>
+      </div>
+
+      <div id="galleryContainer">
+        <!-- Skeleton Shimmer semasa loading awal supaya rasa sangat smooth -->
+        <div class="photo-grid">
+          <div class="skeleton-card"><div class="skeleton-box"></div><div class="skeleton-line"></div></div>
+          <div class="skeleton-card"><div class="skeleton-box"></div><div class="skeleton-line"></div></div>
+          <div class="skeleton-card"><div class="skeleton-box"></div><div class="skeleton-line"></div></div>
+          <div class="skeleton-card"><div class="skeleton-box"></div><div class="skeleton-line"></div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- BAR TERAPUNG BAWAH -->
+  <div class="floating-bar">
+    <button type="button" class="fab-btn fab-primary" onclick="triggerCamera()">📸 Ambil Gambar</button>
+    <button type="button" class="fab-btn fab-secondary" onclick="triggerGallery()">🖼️ Muat Naik</button>
+  </div>
+
+  <!-- MODAL PRATONTON & HANTAR -->
+  <div class="modal-overlay" id="uploadModal" onclick="handleModalBackdrop(event)">
+    <div class="upload-dialog" role="dialog" aria-modal="true">
+      <div class="dialog-header">
+        <h3 class="dialog-title">KONGSI MOMEN ANDA</h3>
+        <button type="button" class="dialog-close" onclick="closeUploadModal()" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="uploadForm" class="dialog-body">
+        <div class="preview-frame">
+          <span class="file-info-pill" id="fileSizePill">Resolusi Asal</span>
+          <img id="previewImg" src="" alt="Pratonton gambar" />
+          <button type="button" class="change-photo-chip" onclick="triggerGallery()">Tukar Gambar</button>
+        </div>
+
+        <input
+          type="text"
+          id="guestName"
+          class="field-input"
+          placeholder="Nama anda* (cth: Amir & Sara)"
+          maxlength="60"
+          required
+        />
+
+        <textarea
+          id="guestCaption"
+          class="field-textarea"
+          placeholder="Tulis caption atau ucapan manis buat pengantin... (pilihan)"
+          maxlength="350"
+        ></textarea>
+
+        <!-- LIVE PROGRESS BAR -->
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-label">
+            <span id="progressText">Menyediakan muat naik kualiti asal...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-upload-btn" id="uploadSubmitBtn">
+          Muat Naik Kualiti Asal
+        </button>
+
+        <div class="status-note" id="uploadStatus"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" onclick="handleLightboxBackdrop(event)">
+    <div class="lb-top">
+      <span class="lb-counter" id="lbCounter">1 / 1</span>
+      <button type="button" class="lb-close" onclick="closeLightbox()" aria-label="Tutup">✕</button>
+    </div>
+
+    <div class="lb-stage" id="lbStage">
+      <button type="button" class="lb-nav lb-prev" onclick="lbPrev(event)" aria-label="Sebelum">‹</button>
+      <img class="lb-img" id="lbImg" src="" alt="Gambar Tetamu" />
+      <button type="button" class="lb-nav lb-next" onclick="lbNext(event)" aria-label="Seterusnya">›</button>
+    </div>
+
+    <div class="lb-caption-box">
+      <div>
+        <span class="lb-author" id="lbAuthor"></span>
+        <span class="lb-time" id="lbTime"></span>
+      </div>
+      <p class="lb-text" id="lbCaption"></p>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TETAPAN URL APPS SCRIPT (WAJIB ISI JIKA HOST DI GITHUB PAGES)
+    // Contoh: 'https://script.google.com/macros/s/AKfycbx.../exec'
+    // =========================================================================
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyPz9Oc1Aj4aBUt2QG0cbK0LbPq7zz1haXVq8HfFaI4KFKzzuM_dlLHVeq4CMJk_UsH/exec';
+
+    const isInsideAppsScript = Boolean(window.google && google.script && google.script.run);
+
+    // ================= 1. PARTIKEL BUNGA =================
+    (function initAmbientPetals() {
+      const wrap = document.getElementById('ambientPetals');
+      if (!wrap) return;
+      for (let i = 0; i < 10; i++) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        const size = 11 + Math.random() * 7;
+        const isGold = i % 2 === 0;
+        svg.setAttribute('viewBox', '-10 -10 20 20');
+        svg.setAttribute('class', 'amb-petal');
+        svg.style.width = `${size}px`;
+        svg.style.height = `${size}px`;
+        svg.style.left = `${4 + Math.random() * 92}%`;
+        svg.style.setProperty('--drift', `${(Math.random() - 0.5) * 85}px`);
+        svg.style.setProperty('--max-op', (0.3 + Math.random() * 0.3).toFixed(2));
+        svg.style.animationDuration = `${10 + Math.random() * 7}s`;
+        svg.style.animationDelay = `${-Math.random() * 14}s`;
+        svg.innerHTML = `<use href="${isGold ? '#tinyFloretGold' : '#tinyFloretWhite'}" />`;
+        wrap.appendChild(svg);
+      }
+    })();
+
+    function spawnFloralBurst() {
+      const layer = document.getElementById('burstLayer');
+      if (!layer) return;
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.45;
+      for (let i = 0; i < 26; i++) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        const size = 12 + Math.random() * 10;
+        const isGold = Math.random() > 0.45;
+        const angle = (Math.PI * 2 * i) / 26 + (Math.random() - 0.5) * 0.4;
+        const dist = 60 + Math.random() * 160;
+        const dur = 850 + Math.random() * 450;
+        svg.setAttribute('viewBox', '-10 -10 20 20');
+        svg.setAttribute('class', 'burst-floret');
+        svg.style.left = `${cx}px`;
+        svg.style.top = `${cy}px`;
+        svg.style.setProperty('--sz', `${size}px`);
+        svg.style.setProperty('--tx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+        svg.style.setProperty('--ty', `${(Math.sin(angle) * dist - 35).toFixed(1)}px`);
+        svg.style.setProperty('--rot', `${((Math.random() - 0.5) * 500).toFixed(0)}deg`);
+        svg.style.setProperty('--sc', (0.65 + Math.random() * 0.6).toFixed(2));
+        svg.style.setProperty('--dur', `${dur.toFixed(0)}ms`);
+        svg.innerHTML = `<use href="${isGold ? '#tinyFloretGold' : '#tinyFloretWhite'}" />`;
+        layer.appendChild(svg);
+        setTimeout(() => svg.remove(), dur + 80);
+      }
+    }
+
+    // ================= 2. STATE & PEMILIHAN FAIL ASAL (ZERO COMPRESSION) =================
+    let galleryItems = [];
+    let selectedRawFile = null;
+    let previewObjectUrl = '';
+    let isUploading = false;
+    let activeLightboxIdx = 0;
+
+    const cameraInput = document.getElementById('cameraInput');
+    const galleryInput = document.getElementById('galleryInput');
+    const guestNameInput = document.getElementById('guestName');
+
+    try {
+      const savedName = localStorage.getItem('PEARL_GUEST_NAME');
+      if (savedName) guestNameInput.value = savedName;
+    } catch (e) {}
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return 'Asal';
+      const mb = bytes / (1024 * 1024);
+      return mb >= 1 ? `${mb.toFixed(1)} MB • Kualiti Asal` : `${Math.round(bytes / 1024)} KB • Kualiti Asal`;
+    }
+
+    function triggerCamera() {
+      cameraInput.value = '';
+      cameraInput.click();
+    }
+
+    function triggerGallery() {
+      galleryInput.value = '';
+      galleryInput.click();
+    }
+
+    cameraInput.addEventListener('change', onRawFilePicked);
+    galleryInput.addEventListener('change', onRawFilePicked);
+
+    function onRawFilePicked(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      selectedRawFile = file;
+
+      // Guna ObjectURL supaya fail 15MB+ dipaparkan serta-merta tanpa makan RAM
+      if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl = URL.createObjectURL(file);
+
+      document.getElementById('previewImg').src = previewObjectUrl;
+      document.getElementById('fileSizePill').textContent = formatBytes(file.size);
+      document.getElementById('uploadStatus').textContent = '';
+      setProgress(false, 0, '');
+      openUploadModal();
+    }
+
+    function openUploadModal() {
+      document.getElementById('uploadModal').classList.add('open');
+      document.body.classList.add('modal-locked');
+    }
+
+    function closeUploadModal() {
+      if (isUploading) return;
+      document.getElementById('uploadModal').classList.remove('open');
+      document.body.classList.remove('modal-locked');
+    }
+
+    function handleModalBackdrop(e) {
+      if (e.target.id === 'uploadModal') closeUploadModal();
+    }
+
+    function setProgress(visible, pct, label) {
+      const wrap = document.getElementById('progressWrap');
+      wrap.classList.toggle('active', visible);
+      document.getElementById('progressFill').style.width = `${pct}%`;
+      document.getElementById('progressPct').textContent = `${pct}%`;
+      if (label) document.getElementById('progressText').textContent = label;
+    }
+
+    // ================= 3. PENGHUBUNG API (GITHUB PAGES <-> APPS SCRIPT) =================
+    async function callBackendInitUpload(metaPayload) {
+      if (isInsideAppsScript) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject)
+            .apiInitUpload(metaPayload);
+        });
+      }
+
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'initUpload', ...metaPayload })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Gagal memulakan muat naik.');
+      return json;
+    }
+
+    async function callBackendFinalize(fileId, name, caption) {
+      if (isInsideAppsScript) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject)
+            .apiFinalizeUpload(fileId, name, caption);
+        });
+      }
+
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'finalizeUpload', fileId, name, caption })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Gagal mengesahkan fail.');
+      return json.item;
+    }
+
+    // Hantar fail binari 100% asal terus ke URL Google Drive dengan Live Progress Bar
+    function uploadBinaryDirectToDrive(uploadUrl, file, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', uploadUrl, true);
+        xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+
+        xhr.upload.onprogress = ev => {
+          if (ev.lengthComputable && onProgress) {
+            const pct = Math.min(98, Math.round((ev.loaded / ev.total) * 100));
+            onProgress(pct);
+          }
+        };
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              const resp = JSON.parse(xhr.responseText);
+              resolve(resp.id);
+            } catch (err) {
+              reject(new Error('Respons Google Drive tidak sah.'));
+            }
+          } else {
+            reject(new Error('Muat naik ke Drive gagal (Kod ' + xhr.status + ').'));
+          }
+        };
+
+        xhr.onerror = () => reject(new Error('Sambungan internet terganggu semasa memuat naik.'));
+        xhr.send(file);
+      });
+    }
+
+    document.getElementById('uploadForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!selectedRawFile || isUploading) return;
+
+      const name = guestNameInput.value.trim();
+      const caption = document.getElementById('guestCaption').value.trim();
+      const statusEl = document.getElementById('uploadStatus');
+      const submitBtn = document.getElementById('uploadSubmitBtn');
+
+      if (!name) {
+        statusEl.textContent = 'Sila masukkan nama anda.';
+        guestNameInput.focus();
+        return;
+      }
+
+      try { localStorage.setItem('PEARL_GUEST_NAME', name); } catch (err) {}
+
+      isUploading = true;
+      submitBtn.disabled = true;
+      statusEl.textContent = '';
+      setProgress(true, 4, 'Menyambung ke Google Drive...');
+
+      try {
+        // 1. Minta pautan Direct Upload daripada Apps Script
+        const session = await callBackendInitUpload({
+          name: name,
+          caption: caption,
+          origName: selectedRawFile.name,
+          mimeType: selectedRawFile.type || 'image/jpeg',
+          origin: window.location.origin
+        });
+
+        // 2. Muat naik fail asal terus ke Google Drive (100% kualiti asal + EXIF)
+        setProgress(true, 10, 'Memuat naik gambar resolusi penuh...');
+        const driveFileId = await uploadBinaryDirectToDrive(
+          session.uploadUrl,
+          selectedRawFile,
+          pct => setProgress(true, Math.max(10, pct), 'Memuat naik gambar resolusi penuh...')
+        );
+
+        // 3. Kemas kini akses galeri
+        setProgress(true, 99, 'Menyiapkan paparan galeri...');
+        const newItem = await callBackendFinalize(driveFileId, name, caption);
+
+        setProgress(true, 100, 'Berjaya dimuat naik!');
+        isUploading = false;
+        submitBtn.disabled = false;
+        document.getElementById('guestCaption').value = '';
+
+        if (newItem) {
+          // Guna pratonton lokal sementara Google Drive jana thumbnail di belakang tabir
+          newItem.localPreview = previewObjectUrl;
+          galleryItems.unshift(newItem);
+          renderGallery();
+        }
+
+        closeUploadModal();
+        setProgress(false, 0, '');
+        spawnFloralBurst();
+      } catch (err) {
+        isUploading = false;
+        submitBtn.disabled = false;
+        setProgress(false, 0, '');
+        statusEl.textContent = err.message || 'Gagal memuat naik gambar. Sila cuba lagi.';
+      }
+    });
+
+    // ================= 4. MUAT & PAPAR GALERI =================
+    function renderGallery() {
+      const container = document.getElementById('galleryContainer');
+      const countEl = document.getElementById('photoCountText');
+
+      countEl.textContent = galleryItems.length
+        ? `${galleryItems.length} momen indah dikongsi`
+        : 'Belum ada gambar dikongsi';
+
+      if (!galleryItems.length) {
+        container.innerHTML = `
+          <div class="state-box">
+            Belum ada gambar dimuat naik lagi.<br>
+            Jadilah tetamu pertama yang berkongsi momen indah hari ini! 📸
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="photo-grid">
+          ${galleryItems.map((item, idx) => {
+            const displayThumb = item.localPreview || item.thumbUrl;
+            return `
+              <article class="polaroid-card" onclick="openLightbox(${idx})">
+                <div class="polaroid-thumb-wrap">
+                  <img
+                    src="${esc(displayThumb)}"
+                    alt="Gambar daripada ${esc(item.name)}"
+                    loading="lazy"
+                    onload="this.classList.add('loaded')"
+                    onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${esc(item.fallbackUrl || item.fullUrl)}';}"
+                  />
+                </div>
+                <div class="polaroid-meta">
+                  <div class="polaroid-author">${esc(item.name)}</div>
+                  ${item.caption ? `<p class="polaroid-caption">${esc(item.caption)}</p>` : ''}
+                  <div class="polaroid-time">${esc(item.createdAt)}</div>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    async function loadGallery(force = false) {
+      const refreshBtn = document.getElementById('refreshBtn');
+      if (force) refreshBtn.classList.add('spinning');
+
+      try {
+        let list = [];
+        if (isInsideAppsScript) {
+          list = await new Promise((resolve, reject) => {
+            google.script.run
+              .withSuccessHandler(resolve)
+              .withFailureHandler(reject)
+              .apiGetPhotos(force);
+          });
+        } else if (APPS_SCRIPT_URL && APPS_SCRIPT_URL !== 'MASUKKAN_URL_WEB_APP_APPS_SCRIPT_DI_SINI') {
+          const url = `${APPS_SCRIPT_URL}?action=list${force ? '&force=1' : ''}`;
+          const res = await fetch(url);
+          const json = await res.json();
+          if (!json.ok) throw new Error(json.error || 'Gagal memuatkan galeri.');
+          list = json.items || [];
+        } else {
+          // Pratonton demo jika URL belum dimasukkan
+          list = [
+            {
+              id: 'demo-1',
+              name: 'Farhana & Keluarga',
+              caption: 'Selamat pengantin baru Shahirah & Firdaus! Cantik sangat pelamin hari ni ✨',
+              createdAt: '27 Mac 2027, 12:45 PM',
+              thumbUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=700&q=80',
+              fullUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=85'
+            }
+          ];
+        }
+
+        galleryItems = Array.isArray(list) ? list : [];
+        renderGallery();
+      } catch (err) {
+        document.getElementById('galleryContainer').innerHTML = `
+          <div class="state-box">${esc(err.message || 'Gagal memuatkan galeri.')}</div>
+        `;
+      } finally {
+        refreshBtn.classList.remove('spinning');
+      }
+    }
+
+    // ================= 5. LIGHTBOX =================
+    function openLightbox(idx) {
+      if (!galleryItems[idx]) return;
+      activeLightboxIdx = idx;
+      syncLightbox();
+      document.getElementById('lightbox').classList.add('open');
+      document.body.classList.add('modal-locked');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+      document.body.classList.remove('modal-locked');
+    }
+
+    function handleLightboxBackdrop(e) {
+      if (e.target.id === 'lightbox' || e.target.id === 'lbStage') closeLightbox();
+    }
+
+    function syncLightbox() {
+      const item = galleryItems[activeLightboxIdx];
+      if (!item) return;
+      const imgEl = document.getElementById('lbImg');
+      imgEl.dataset.fb = '0';
+      imgEl.onerror = function() {
+        if (this.dataset.fb !== '1') {
+          this.dataset.fb = '1';
+          this.src = item.fallbackUrl || item.thumbUrl;
+        }
+      };
+      imgEl.src = item.localPreview || item.fullUrl || item.thumbUrl;
+      document.getElementById('lbCounter').textContent = `${activeLightboxIdx + 1} / ${galleryItems.length}`;
+      document.getElementById('lbAuthor').textContent = item.name;
+      document.getElementById('lbTime').textContent = item.createdAt ? `• ${item.createdAt}` : '';
+      const capEl = document.getElementById('lbCaption');
+      capEl.textContent = item.caption || '';
+      capEl.style.display = item.caption ? 'block' : 'none';
+    }
+
+    function lbNext(e) {
+      if (e) e.stopPropagation();
+      if (!galleryItems.length) return;
+      activeLightboxIdx = (activeLightboxIdx + 1) % galleryItems.length;
+      syncLightbox();
+    }
+
+    function lbPrev(e) {
+      if (e) e.stopPropagation();
+      if (!galleryItems.length) return;
+      activeLightboxIdx = (activeLightboxIdx - 1 + galleryItems.length) % galleryItems.length;
+      syncLightbox();
+    }
+
+    let touchStartX = 0;
+    const lbEl = document.getElementById('lightbox');
+    lbEl.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    lbEl.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 38) { dx < 0 ? lbNext() : lbPrev(); }
+    }, { passive: true });
+
+    loadGallery(false);
+  </script>
+</body>
+</html>
