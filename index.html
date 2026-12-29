@@ -39,7 +39,7 @@
       touch-action: none;
     }
 
-    /* Animasi Masuk Smooth (Zero Jerk) */
+    /* Animasi Masuk Smooth */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translate3d(0, 16px, 0); }
       to { opacity: 1; transform: translate3d(0, 0, 0); }
@@ -198,11 +198,12 @@
 
     .kicker {
       font-family: 'Cinzel', serif;
-      font-size: 11px;
-      letter-spacing: 0.22em;
-      color: var(--muted);
+      font-size: clamp(16px, 3.2vw, 20px);
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--champagne-dark);
       text-transform: uppercase;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .hero-names {
@@ -804,7 +805,7 @@
           <circle cx="40" cy="15" r="2" fill="#a6906a"/>
         </svg>
 
-        <div class="kicker text-safe">Lensa Tetamu • Walimatulurus</div>
+        <div class="kicker text-safe">Lensa Tetamu</div>
         <h1 class="hero-names text-safe">
           NORMAISARAH SHAHIRAH
           <span class="hero-amp">&amp;</span>
@@ -834,7 +835,7 @@
           </button>
         </div>
 
-        <span class="quality-badge text-safe">✨ Kualiti Asal Penuh • Sabtu, 27 Mac 2027</span>
+        <span class="quality-badge text-safe">Sabtu • 27 Mac 2027</span>
       </div>
     </header>
 
@@ -856,7 +857,7 @@
       </div>
 
       <div id="galleryContainer">
-        <!-- Skeleton Shimmer semasa loading awal supaya rasa sangat smooth -->
+        <!-- Skeleton Shimmer semasa loading awal -->
         <div class="photo-grid">
           <div class="skeleton-card"><div class="skeleton-box"></div><div class="skeleton-line"></div></div>
           <div class="skeleton-card"><div class="skeleton-box"></div><div class="skeleton-line"></div></div>
@@ -907,7 +908,7 @@
         <!-- LIVE PROGRESS BAR -->
         <div class="progress-wrap" id="progressWrap">
           <div class="progress-label">
-            <span id="progressText">Menyediakan muat naik kualiti asal...</span>
+            <span id="progressText">Menyediakan muat naik...</span>
             <span id="progressPct">0%</span>
           </div>
           <div class="progress-track">
@@ -916,7 +917,7 @@
         </div>
 
         <button type="submit" class="submit-upload-btn" id="uploadSubmitBtn">
-          Muat Naik Kualiti Asal
+          Muat Naik ke Galeri
         </button>
 
         <div class="status-note" id="uploadStatus"></div>
@@ -947,12 +948,7 @@
   </div>
 
   <script>
-    // =========================================================================
-    // TETAPAN URL APPS SCRIPT (WAJIB ISI JIKA HOST DI GITHUB PAGES)
-    // Contoh: 'https://script.google.com/macros/s/AKfycbx.../exec'
-    // =========================================================================
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyPz9Oc1Aj4aBUt2QG0cbK0LbPq7zz1haXVq8HfFaI4KFKzzuM_dlLHVeq4CMJk_UsH/exec';
-
     const isInsideAppsScript = Boolean(window.google && google.script && google.script.run);
 
     // ================= 1. PARTIKEL BUNGA =================
@@ -1030,7 +1026,7 @@
     function formatBytes(bytes) {
       if (!bytes) return 'Asal';
       const mb = bytes / (1024 * 1024);
-      return mb >= 1 ? `${mb.toFixed(1)} MB • Kualiti Asal` : `${Math.round(bytes / 1024)} KB • Kualiti Asal`;
+      return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
     }
 
     function triggerCamera() {
@@ -1052,7 +1048,6 @@
 
       selectedRawFile = file;
 
-      // Guna ObjectURL supaya fail 15MB+ dipaparkan serta-merta tanpa makan RAM
       if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
       previewObjectUrl = URL.createObjectURL(file);
 
@@ -1127,7 +1122,6 @@
       return json.item;
     }
 
-    // Hantar fail binari 100% asal terus ke URL Google Drive dengan Live Progress Bar
     function uploadBinaryDirectToDrive(uploadUrl, file, onProgress) {
       return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
@@ -1182,7 +1176,6 @@
       setProgress(true, 4, 'Menyambung ke Google Drive...');
 
       try {
-        // 1. Minta pautan Direct Upload daripada Apps Script
         const session = await callBackendInitUpload({
           name: name,
           caption: caption,
@@ -1191,15 +1184,13 @@
           origin: window.location.origin
         });
 
-        // 2. Muat naik fail asal terus ke Google Drive (100% kualiti asal + EXIF)
-        setProgress(true, 10, 'Memuat naik gambar resolusi penuh...');
+        setProgress(true, 10, 'Memuat naik gambar...');
         const driveFileId = await uploadBinaryDirectToDrive(
           session.uploadUrl,
           selectedRawFile,
-          pct => setProgress(true, Math.max(10, pct), 'Memuat naik gambar resolusi penuh...')
+          pct => setProgress(true, Math.max(10, pct), 'Memuat naik gambar...')
         );
 
-        // 3. Kemas kini akses galeri
         setProgress(true, 99, 'Menyiapkan paparan galeri...');
         const newItem = await callBackendFinalize(driveFileId, name, caption);
 
@@ -1209,7 +1200,6 @@
         document.getElementById('guestCaption').value = '';
 
         if (newItem) {
-          // Guna pratonton lokal sementara Google Drive jana thumbnail di belakang tabir
           newItem.localPreview = previewObjectUrl;
           galleryItems.unshift(newItem);
           renderGallery();
@@ -1285,24 +1275,12 @@
               .withFailureHandler(reject)
               .apiGetPhotos(force);
           });
-        } else if (APPS_SCRIPT_URL && APPS_SCRIPT_URL !== 'MASUKKAN_URL_WEB_APP_APPS_SCRIPT_DI_SINI') {
+        } else {
           const url = `${APPS_SCRIPT_URL}?action=list${force ? '&force=1' : ''}`;
           const res = await fetch(url);
           const json = await res.json();
           if (!json.ok) throw new Error(json.error || 'Gagal memuatkan galeri.');
           list = json.items || [];
-        } else {
-          // Pratonton demo jika URL belum dimasukkan
-          list = [
-            {
-              id: 'demo-1',
-              name: 'Farhana & Keluarga',
-              caption: 'Selamat pengantin baru Shahirah & Firdaus! Cantik sangat pelamin hari ni ✨',
-              createdAt: '27 Mac 2027, 12:45 PM',
-              thumbUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=700&q=80',
-              fullUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=85'
-            }
-          ];
         }
 
         galleryItems = Array.isArray(list) ? list : [];
