@@ -695,25 +695,25 @@
       min-height: 16px;
     }
 
-    /* ================= LIGHTBOX (FOTO & FULL-SCREEN VIDEO POTRET) ================= */
+    /* ================= LIGHTBOX (FOTO & FULL-SCREEN VIDEO POTRET ASLI) ================= */
     .lightbox {
       position: fixed;
       inset: 0;
       height: 100dvh;
       z-index: 1500;
-      background: rgba(10, 9, 8, 0.98);
+      background: #080807;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: calc(14px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
+      padding: calc(12px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
     }
     .lightbox.open { opacity: 1; visibility: visible; pointer-events: auto; }
 
-    /* Mod Skrin Penuh untuk Video Potret di Telefon */
+    /* Mod Skrin Penuh Penuh Tepi-ke-Tepi untuk Video Potret */
     .lightbox.is-video-mode {
       padding: calc(10px + var(--safe-top)) 0 calc(12px + var(--safe-bottom));
     }
@@ -732,12 +732,6 @@
       border-radius: 0;
       object-fit: contain;
       background: #000000;
-    }
-    .lightbox.is-video-mode .lb-iframe {
-      width: 100%;
-      height: 100%;
-      max-width: 520px;
-      border-radius: 0;
     }
     .lightbox.is-video-mode .lb-caption-box {
       width: calc(100% - 24px);
@@ -758,7 +752,7 @@
       align-items: center;
       gap: 8px;
     }
-    .lb-counter { background: rgba(255,255,255,0.12); padding: 5px 12px; border-radius: 999px; }
+    .lb-counter { background: rgba(255,255,255,0.14); padding: 5px 12px; border-radius: 999px; }
     .lb-fs-btn {
       display: none;
       align-items: center;
@@ -766,7 +760,7 @@
       height: 36px;
       padding: 0 12px;
       border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.22);
       background: rgba(255,255,255,0.12);
       color: #ffffff;
       font-family: inherit;
@@ -779,7 +773,7 @@
       height: 38px;
       border-radius: 999px;
       border: none;
-      background: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.14);
       color: #ffffff;
       font-size: 20px;
       cursor: pointer;
@@ -792,6 +786,7 @@
       justify-content: center;
       min-height: 0;
       margin: 10px 0;
+      overflow: hidden;
     }
     .lb-img, .lb-video {
       max-width: 100%;
@@ -800,14 +795,51 @@
       border-radius: 12px;
       box-shadow: 0 18px 50px rgba(0,0,0,0.5);
     }
-    .lb-iframe {
-      width: min(94vw, 440px);
-      height: min(72dvh, 640px);
-      border: none;
-      border-radius: 12px;
-      background: #000000;
-      box-shadow: 0 18px 50px rgba(0,0,0,0.5);
+
+    /* Overlay Loading Semasa Strim Blok Video */
+    .lb-video-loader {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(8, 8, 7, 0.72);
+      backdrop-filter: blur(6px);
+      color: #f5efe6;
+      text-align: center;
+      padding: 20px;
     }
+    .lb-video-loader.active { display: flex; }
+
+    .lb-spinner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(216, 195, 158, 0.22);
+      border-top-color: #d8c39e;
+      animation: spin 0.85s linear infinite;
+    }
+    .lb-loader-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e6d5b8;
+      letter-spacing: 0.03em;
+    }
+    .lb-external-btn {
+      display: none;
+      margin-top: 6px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #b39f7d 0%, #8c7753 100%);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
     .lb-nav {
       position: absolute;
       top: 50%;
@@ -831,14 +863,14 @@
       background: rgba(255,255,255,0.08);
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 14px;
-      padding: 12px 16px;
+      padding: 10px 15px;
       color: #f5f2ed;
       text-align: center;
       z-index: 10;
     }
     .lb-author { font-weight: 700; font-size: 13.5px; color: #dfc9a3; }
     .lb-time { font-size: 11px; color: #aba59c; margin-left: 6px; }
-    .lb-text { margin: 5px 0 0; font-size: 13px; line-height: 1.45; color: #ffffff; white-space: pre-line; }
+    .lb-text { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: #ffffff; white-space: pre-line; }
   </style>
 </head>
 <body>
@@ -1039,7 +1071,7 @@
         <div class="preview-frame">
           <span class="file-info-pill" id="fileSizePill">Media</span>
           <img id="previewImg" src="" alt="Pratonton gambar" style="display:none;" />
-          <video id="previewVideo" controls playsinline muted style="display:none;"></video>
+          <video id="previewVideo" controls playsinline webkit-playsinline muted style="display:none;"></video>
           <button type="button" class="change-photo-chip" onclick="triggerGallery()">Tukar</button>
         </div>
 
@@ -1059,7 +1091,6 @@
           maxlength="350"
         ></textarea>
 
-        <!-- LIVE PROGRESS BAR -->
         <div class="progress-wrap" id="progressWrap">
           <div class="progress-label">
             <span id="progressText">Menyediakan muat naik...</span>
@@ -1079,7 +1110,7 @@
     </div>
   </div>
 
-  <!-- LIGHTBOX (SOKONG FOTO & FULL-SCREEN VIDEO POTRET) -->
+  <!-- LIGHTBOX (PEMAIN ASLI TANPA IFRAME GOOGLE DRIVE) -->
   <div class="lightbox" id="lightbox" onclick="handleLightboxBackdrop(event)">
     <div class="lb-top">
       <span class="lb-counter" id="lbCounter">1 / 1</span>
@@ -1091,9 +1122,17 @@
 
     <div class="lb-stage" id="lbStage">
       <button type="button" class="lb-nav lb-prev" onclick="lbPrev(event)" aria-label="Sebelum">‹</button>
+
       <img class="lb-img" id="lbImg" src="" alt="Gambar Tetamu" style="display:none;" />
-      <video class="lb-video" id="lbVideo" controls playsinline style="display:none;"></video>
-      <iframe class="lb-iframe" id="lbIframe" allow="autoplay; fullscreen" allowfullscreen style="display:none;"></iframe>
+      <video class="lb-video" id="lbVideo" controls playsinline webkit-playsinline preload="auto" style="display:none;"></video>
+
+      <!-- Penunjuk Loading Semasa Tarik Blok Video -->
+      <div class="lb-video-loader" id="lbVideoLoader">
+        <div class="lb-spinner" id="lbSpinner"></div>
+        <div class="lb-loader-text" id="lbLoaderText">Memuatkan video... 0%</div>
+        <a class="lb-external-btn" id="lbExternalBtn" href="#" target="_blank" rel="noopener">Buka Video Penuh</a>
+      </div>
+
       <button type="button" class="lb-nav lb-next" onclick="lbNext(event)" aria-label="Seterusnya">›</button>
     </div>
 
@@ -1109,7 +1148,8 @@
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyPz9Oc1Aj4aBUt2QG0cbK0LbPq7zz1haXVq8HfFaI4KFKzzuM_dlLHVeq4CMJk_UsH/exec';
     const MAX_VIDEO_MB = 100;
-    const isInsideAppsScript = Boolean(window.google && google.script && google.script.run);
+    const STREAM_MAX_MB = 60; // Had strim terus dalam memori pelayar
+    const VIDEO_CHUNK_BYTES = 4 * 1024 * 1024; // 4MB per blok selari
 
     // ================= 1. PARTIKEL BUNGA =================
     (function initAmbientPetals() {
@@ -1161,12 +1201,14 @@
       }
     }
 
-    // ================= 2. STATE & PEMILIHAN FAIL (FOTO & VIDEO) =================
+    // ================= 2. STATE & PEMILIHAN FAIL =================
     let galleryItems = [];
     let selectedRawFile = null;
     let previewObjectUrl = '';
     let isUploading = false;
     let activeLightboxIdx = 0;
+    let lightboxLoadToken = 0;
+    const videoBlobCache = new Map();
 
     const cameraPhotoInput = document.getElementById('cameraPhotoInput');
     const cameraVideoInput = document.getElementById('cameraVideoInput');
@@ -1235,13 +1277,13 @@
 
       if (isVideo) {
         previewImg.style.display = 'none';
-        previewImg.src = '';
+        previewImg.removeAttribute('src');
         previewVideo.style.display = 'block';
         previewVideo.src = previewObjectUrl;
       } else {
         previewVideo.pause();
         previewVideo.style.display = 'none';
-        previewVideo.src = '';
+        previewVideo.removeAttribute('src');
         previewImg.style.display = 'block';
         previewImg.src = previewObjectUrl;
       }
@@ -1276,17 +1318,8 @@
       if (label) document.getElementById('progressText').textContent = label;
     }
 
-    // ================= 3. PENGHUBUNG API (GITHUB PAGES <-> APPS SCRIPT) =================
+    // ================= 3. MUAT NAIK KUALITI ASAL KE DRIVE =================
     async function callBackendInitUpload(metaPayload) {
-      if (isInsideAppsScript) {
-        return new Promise((resolve, reject) => {
-          google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject)
-            .apiInitUpload(metaPayload);
-        });
-      }
-
       const res = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1298,15 +1331,6 @@
     }
 
     async function callBackendFinalize(fileId, name, caption) {
-      if (isInsideAppsScript) {
-        return new Promise((resolve, reject) => {
-          google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject)
-            .apiFinalizeUpload(fileId, name, caption);
-        });
-      }
-
       const res = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1398,6 +1422,9 @@
 
         if (newItem) {
           newItem.localPreview = previewObjectUrl;
+          if (isVideo && previewObjectUrl) {
+            videoBlobCache.set(newItem.id, previewObjectUrl);
+          }
           previewObjectUrl = '';
           galleryItems.unshift(newItem);
           renderGallery();
@@ -1440,7 +1467,7 @@
             let mediaHtml = '';
 
             if (isVideo && item.localPreview) {
-              mediaHtml = `<video src="${esc(item.localPreview)}" muted playsinline preload="metadata"></video>`;
+              mediaHtml = `<video src="${esc(item.localPreview)}" muted playsinline webkit-playsinline preload="metadata"></video>`;
             } else {
               const displayThumb = item.localPreview || item.thumbUrl;
               mediaHtml = `
@@ -1484,23 +1511,11 @@
       if (force) refreshBtn.classList.add('spinning');
 
       try {
-        let list = [];
-        if (isInsideAppsScript) {
-          list = await new Promise((resolve, reject) => {
-            google.script.run
-              .withSuccessHandler(resolve)
-              .withFailureHandler(reject)
-              .apiGetPhotos(force);
-          });
-        } else {
-          const url = `${APPS_SCRIPT_URL}?action=list${force ? '&force=1' : ''}`;
-          const res = await fetch(url);
-          const json = await res.json();
-          if (!json.ok) throw new Error(json.error || 'Gagal memuatkan galeri.');
-          list = json.items || [];
-        }
-
-        galleryItems = Array.isArray(list) ? list : [];
+        const url = `${APPS_SCRIPT_URL}?action=list${force ? '&force=1' : ''}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Gagal memuatkan galeri.');
+        galleryItems = Array.isArray(json.items) ? json.items : [];
         renderGallery();
       } catch (err) {
         document.getElementById('galleryContainer').innerHTML = `
@@ -1511,45 +1526,157 @@
       }
     }
 
-    // ================= 5. LIGHTBOX (FOTO & FULL-SCREEN VIDEO POTRET) =================
+    // ================= 5. PENSTRIMAN BLOK VIDEO KE BLOB ASLI =================
+    async function base64ToArrayBuffer(b64) {
+      try {
+        const res = await fetch('data:application/octet-stream;base64,' + b64);
+        return await res.arrayBuffer();
+      } catch (e) {
+        const bin = atob(b64);
+        const len = bin.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes.buffer;
+      }
+    }
+
+    async function fetchVideoAsBlobUrl(item, token, onProgress) {
+      if (videoBlobCache.has(item.id)) {
+        return videoBlobCache.get(item.id);
+      }
+
+      let totalSize = Number(item.size || 0);
+      let mimeType = item.mimeType || 'video/mp4';
+
+      if (!totalSize) {
+        const metaRes = await fetch(`${APPS_SCRIPT_URL}?action=videoMeta&id=${encodeURIComponent(item.id)}`);
+        const metaJson = await metaRes.json();
+        if (!metaJson.ok) throw new Error(metaJson.error || 'Gagal mendapatkan maklumat video.');
+        totalSize = Number(metaJson.meta.size || 0);
+        mimeType = metaJson.meta.mimeType || mimeType;
+      }
+
+      if (!totalSize || totalSize > STREAM_MAX_MB * 1024 * 1024) {
+        throw new Error('VIDEO_TOO_LARGE');
+      }
+
+      const ranges = [];
+      for (let start = 0; start < totalSize; start += VIDEO_CHUNK_BYTES) {
+        const end = Math.min(totalSize - 1, start + VIDEO_CHUNK_BYTES - 1);
+        ranges.push({ index: ranges.length, start, end, size: end - start + 1 });
+      }
+
+      const buffers = new Array(ranges.length);
+      let loadedBytes = 0;
+      let cursor = 0;
+      const concurrency = Math.min(3, ranges.length);
+
+      async function worker() {
+        while (cursor < ranges.length) {
+          if (token !== lightboxLoadToken) return;
+          const job = ranges[cursor++];
+          const url = `${APPS_SCRIPT_URL}?action=videoChunk&id=${encodeURIComponent(item.id)}&start=${job.start}&end=${job.end}`;
+          const res = await fetch(url);
+          const json = await res.json();
+          if (!json.ok) throw new Error(json.error || 'Gagal memuatkan strim video.');
+          if (token !== lightboxLoadToken) return;
+
+          buffers[job.index] = await base64ToArrayBuffer(json.data);
+          loadedBytes += job.size;
+          if (onProgress) {
+            onProgress(Math.min(99, Math.round((loadedBytes / totalSize) * 100)));
+          }
+        }
+      }
+
+      const workers = [];
+      for (let w = 0; w < concurrency; w++) workers.push(worker());
+      await Promise.all(workers);
+
+      if (token !== lightboxLoadToken) return '';
+
+      // Serasikan video .MOV iPhone supaya turut lancar di Android Chrome
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      let resolvedMime = mimeType;
+      if (!isIOS && resolvedMime === 'video/quicktime') {
+        resolvedMime = 'video/mp4';
+      }
+
+      const blob = new Blob(buffers, { type: resolvedMime });
+      const blobUrl = URL.createObjectURL(blob);
+
+      // Hadkan cache memori kepada 6 video terkini supaya RAM telefon kekal ringan
+      if (videoBlobCache.size >= 6) {
+        const oldestKey = videoBlobCache.keys().next().value;
+        const oldUrl = videoBlobCache.get(oldestKey);
+        if (oldUrl) URL.revokeObjectURL(oldUrl);
+        videoBlobCache.delete(oldestKey);
+      }
+      videoBlobCache.set(item.id, blobUrl);
+      return blobUrl;
+    }
+
+    // ================= 6. LIGHTBOX (FOTO & FULL-SCREEN VIDEO ASLI) =================
     const lbEl = document.getElementById('lightbox');
     const lbImg = document.getElementById('lbImg');
     const lbVideo = document.getElementById('lbVideo');
-    const lbIframe = document.getElementById('lbIframe');
     const lbFsBtn = document.getElementById('lbFsBtn');
+    const lbVideoLoader = document.getElementById('lbVideoLoader');
+    const lbSpinner = document.getElementById('lbSpinner');
+    const lbLoaderText = document.getElementById('lbLoaderText');
+    const lbExternalBtn = document.getElementById('lbExternalBtn');
 
     function resetLightboxMedia() {
+      lightboxLoadToken++;
       lbEl.classList.remove('is-video-mode');
       lbFsBtn.style.display = 'none';
+
+      lbVideoLoader.classList.remove('active');
+      lbSpinner.style.display = 'block';
+      lbExternalBtn.style.display = 'none';
+
+      lbImg.onerror = null;
       lbImg.style.display = 'none';
-      lbImg.src = '';
+      lbImg.removeAttribute('src');
+
       lbVideo.onerror = null;
       lbVideo.pause();
       lbVideo.style.display = 'none';
-      lbVideo.src = '';
-      lbIframe.style.display = 'none';
-      lbIframe.src = '';
+      lbVideo.removeAttribute('src');
+      lbVideo.load();
+    }
+
+    function showVideoFallbackLink(item, msg) {
+      lbVideo.onerror = null;
+      lbVideo.pause();
+      lbVideo.style.display = 'none';
+      lbFsBtn.style.display = 'none';
+
+      lbVideoLoader.classList.add('active');
+      lbSpinner.style.display = 'none';
+      lbLoaderText.textContent = msg;
+      lbExternalBtn.href = item.viewUrl || `https://drive.google.com/file/d/${item.id}/view`;
+      lbExternalBtn.style.display = 'inline-block';
     }
 
     function enterVideoFullscreen(e) {
       if (e) e.stopPropagation();
       if (lbVideo.style.display !== 'none') {
         if (lbVideo.webkitEnterFullscreen) {
-          lbVideo.webkitEnterFullscreen(); // iPhone / iOS Safari native fullscreen
+          lbVideo.webkitEnterFullscreen();
         } else if (lbVideo.requestFullscreen) {
           lbVideo.requestFullscreen().catch(() => {});
         }
-      } else if (lbIframe.style.display !== 'none' && lbIframe.requestFullscreen) {
-        lbIframe.requestFullscreen().catch(() => {});
       }
     }
 
     function openLightbox(idx) {
       if (!galleryItems[idx]) return;
       activeLightboxIdx = idx;
-      syncLightbox();
       lbEl.classList.add('open');
       document.body.classList.add('modal-locked');
+      syncLightbox();
     }
 
     function closeLightbox() {
@@ -1562,30 +1689,65 @@
       if (e.target.id === 'lightbox' || e.target.id === 'lbStage') closeLightbox();
     }
 
-    function syncLightbox() {
+    async function syncLightbox() {
       const item = galleryItems[activeLightboxIdx];
       if (!item) return;
 
       resetLightboxMedia();
+      const myToken = lightboxLoadToken;
+
+      document.getElementById('lbCounter').textContent = `${activeLightboxIdx + 1} / ${galleryItems.length}`;
+      document.getElementById('lbAuthor').textContent = item.name;
+      document.getElementById('lbTime').textContent = item.createdAt ? `• ${item.createdAt}` : '';
+      const capEl = document.getElementById('lbCaption');
+      capEl.textContent = item.caption || '';
+      capEl.style.display = item.caption ? 'block' : 'none';
 
       if (item.mediaType === 'video') {
         lbEl.classList.add('is-video-mode');
-        lbFsBtn.style.display = 'inline-flex';
+
+        const playBlobInNativePlayer = blobUrl => {
+          if (myToken !== lightboxLoadToken || !blobUrl) return;
+          lbVideoLoader.classList.remove('active');
+          lbImg.style.display = 'none';
+          lbFsBtn.style.display = 'inline-flex';
+          lbVideo.style.display = 'block';
+
+          lbVideo.onerror = () => {
+            showVideoFallbackLink(item, 'Format video ini tidak disokong terus oleh pelayar anda.');
+          };
+
+          lbVideo.src = blobUrl;
+          lbVideo.play().catch(() => {});
+        };
 
         if (item.localPreview) {
-          lbVideo.style.display = 'block';
-          lbVideo.src = item.localPreview;
-          lbVideo.play().catch(() => {});
-        } else {
-          // Cuba guna pemain video asli telefon dahulu (lebih kemas & sokong fullscreen potret)
-          lbVideo.style.display = 'block';
-          lbVideo.onerror = () => {
-            lbVideo.style.display = 'none';
-            lbVideo.src = '';
-            lbIframe.style.display = 'block';
-            lbIframe.src = item.previewUrl;
-          };
-          lbVideo.src = `https://drive.google.com/uc?export=download&id=${item.id}`;
+          playBlobInNativePlayer(item.localPreview);
+          return;
+        }
+
+        if (videoBlobCache.has(item.id)) {
+          playBlobInNativePlayer(videoBlobCache.get(item.id));
+          return;
+        }
+
+        // Paparkan thumbnail di belakang sementara blok video dimuatkan
+        lbImg.style.display = 'block';
+        lbImg.src = item.thumbUrl;
+        lbVideoLoader.classList.add('active');
+        lbLoaderText.textContent = 'Memuatkan video... 5%';
+
+        try {
+          const blobUrl = await fetchVideoAsBlobUrl(item, myToken, pct => {
+            lbLoaderText.textContent = `Memuatkan video... ${pct}%`;
+          });
+          playBlobInNativePlayer(blobUrl);
+        } catch (err) {
+          if (myToken !== lightboxLoadToken) return;
+          const msg = err && err.message === 'VIDEO_TOO_LARGE'
+            ? 'Saiz video ini besar. Sila buka terus untuk tontonan penuh:'
+            : 'Gagal memuatkan strim video. Sila buka pautan penuh:';
+          showVideoFallbackLink(item, msg);
         }
       } else {
         lbImg.style.display = 'block';
@@ -1598,13 +1760,6 @@
         };
         lbImg.src = item.localPreview || item.fullUrl || item.thumbUrl;
       }
-
-      document.getElementById('lbCounter').textContent = `${activeLightboxIdx + 1} / ${galleryItems.length}`;
-      document.getElementById('lbAuthor').textContent = item.name;
-      document.getElementById('lbTime').textContent = item.createdAt ? `• ${item.createdAt}` : '';
-      const capEl = document.getElementById('lbCaption');
-      capEl.textContent = item.caption || '';
-      capEl.style.display = item.caption ? 'block' : 'none';
     }
 
     function lbNext(e) {
@@ -1621,11 +1776,24 @@
       syncLightbox();
     }
 
+    // Elakkan terswipe tukar gambar semasa tetamu tengah tarik bar masa (timeline) video
     let touchStartX = 0;
-    lbEl.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    let touchStartY = 0;
+    let ignoreSwipe = false;
+
+    lbEl.addEventListener('touchstart', e => {
+      ignoreSwipe = Boolean(e.target.closest('video, button, a'));
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
     lbEl.addEventListener('touchend', e => {
+      if (ignoreSwipe) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
-      if (Math.abs(dx) > 38) { dx < 0 ? lbNext() : lbPrev(); }
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        dx < 0 ? lbNext() : lbPrev();
+      }
     }, { passive: true });
 
     loadGallery(false);
