@@ -39,18 +39,13 @@
       touch-action: none;
     }
 
-    /* Animasi Masuk Smooth */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translate3d(0, 16px, 0); }
       to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
-    .smooth-enter {
-      animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .smooth-enter-delay {
-      animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
-    }
+    .smooth-enter { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .smooth-enter-delay { animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
 
     /* ================= PARTIKEL BUNGA & PERCIKAN ================= */
     .ambient-petals {
@@ -178,7 +173,7 @@
         0 18px 44px rgba(60, 54, 44, 0.11),
         inset 0 2px 14px rgba(255,255,255,0.92),
         0 0 0 1px rgba(166, 144, 106, 0.18);
-      padding: 44px 24px 30px;
+      padding: 44px 20px 30px;
       text-align: center;
       overflow: visible;
     }
@@ -238,9 +233,9 @@
       position: relative;
       z-index: 6;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      max-width: 360px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 380px;
       margin: 0 auto;
     }
 
@@ -248,16 +243,17 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      min-height: 48px;
-      padding: 12px 14px;
+      gap: 6px;
+      min-height: 46px;
+      padding: 10px 8px;
       border-radius: 999px;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.03em;
       cursor: pointer;
       transition: transform 0.18s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
     }
 
     .btn-capture {
@@ -391,19 +387,52 @@
       aspect-ratio: 4 / 5;
       border-radius: 9px;
       overflow: hidden;
-      background: #ebe7e0;
+      background: linear-gradient(145deg, #ebe6dd, #ded7ca);
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .polaroid-thumb-wrap img {
+    .polaroid-thumb-wrap img,
+    .polaroid-thumb-wrap video {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      opacity: 0;
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
+    .polaroid-thumb-wrap img { opacity: 0; }
     .polaroid-thumb-wrap img.loaded { opacity: 1; }
     .polaroid-card:hover .polaroid-thumb-wrap img { transform: scale(1.03); }
+
+    .video-badge-play {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: rgba(28, 25, 20, 0.62);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+    }
+    .video-tag-corner {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(28, 25, 20, 0.65);
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+    }
 
     .polaroid-meta { padding: 9px 4px 0; }
     .polaroid-author {
@@ -450,10 +479,10 @@
       transform: translateX(-50%);
       z-index: 80;
       display: flex;
-      gap: 8px;
+      gap: 6px;
       background: rgba(248, 247, 244, 0.94);
       backdrop-filter: blur(8px);
-      padding: 7px;
+      padding: 6px;
       border-radius: 999px;
       border: 1px solid rgba(166, 144, 106, 0.35);
       box-shadow: 0 12px 30px rgba(45, 40, 32, 0.18);
@@ -461,12 +490,12 @@
     .fab-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 10px 16px;
+      gap: 5px;
+      padding: 9px 13px;
       border-radius: 999px;
       border: none;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -559,14 +588,15 @@
       max-height: 250px;
       border-radius: 14px;
       overflow: hidden;
-      background: #e9e5de;
+      background: #1b1916;
       border: 2px solid #ffffff;
       box-shadow: 0 6px 18px rgba(60, 54, 44, 0.1);
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .preview-frame img {
+    .preview-frame img,
+    .preview-frame video {
       width: 100%;
       max-height: 250px;
       object-fit: contain;
@@ -576,23 +606,25 @@
       position: absolute;
       top: 10px;
       left: 10px;
+      z-index: 3;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(28, 26, 23, 0.68);
+      background: rgba(28, 26, 23, 0.72);
       color: #ffffff;
       font-size: 11px;
       backdrop-filter: blur(4px);
     }
     .change-photo-chip {
       position: absolute;
-      bottom: 10px;
+      top: 10px;
       right: 10px;
-      padding: 6px 12px;
+      z-index: 3;
+      padding: 5px 11px;
       border-radius: 999px;
       border: none;
       background: rgba(28, 26, 23, 0.72);
       color: #ffffff;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       backdrop-filter: blur(4px);
@@ -615,10 +647,7 @@
     }
     .field-textarea { min-height: 80px; resize: vertical; line-height: 1.5; }
 
-    .progress-wrap {
-      display: none;
-      gap: 6px;
-    }
+    .progress-wrap { display: none; gap: 6px; }
     .progress-wrap.active { display: grid; }
     .progress-track {
       width: 100%;
@@ -666,7 +695,7 @@
       min-height: 16px;
     }
 
-    /* ================= LIGHTBOX ================= */
+    /* ================= LIGHTBOX (FOTO & VIDEO) ================= */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -686,12 +715,57 @@
     .lb-top { display: flex; justify-content: space-between; align-items: center; color: #e6e2dc; font-size: 12.5px; }
     .lb-counter { background: rgba(255,255,255,0.12); padding: 5px 12px; border-radius: 999px; }
     .lb-close { width: 38px; height: 38px; border-radius: 999px; border: none; background: rgba(255,255,255,0.1); color: #ffffff; font-size: 20px; cursor: pointer; }
-    .lb-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; margin: 10px 0; }
-    .lb-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; box-shadow: 0 18px 50px rgba(0,0,0,0.5); }
-    .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 999px; border: none; background: rgba(255,255,255,0.12); color: #ffffff; font-size: 22px; cursor: pointer; }
+    .lb-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      margin: 10px 0;
+    }
+    .lb-img, .lb-video {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.5);
+    }
+    .lb-iframe {
+      width: min(92vw, 720px);
+      height: min(64dvh, 480px);
+      border: none;
+      border-radius: 12px;
+      background: #000000;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.5);
+    }
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 6;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255,255,255,0.14);
+      color: #ffffff;
+      font-size: 22px;
+      cursor: pointer;
+    }
     .lb-prev { left: 4px; }
     .lb-next { right: 4px; }
-    .lb-caption-box { max-width: 520px; width: 100%; margin: 0 auto; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px 16px; color: #f5f2ed; text-align: center; }
+    .lb-caption-box {
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 12px 16px;
+      color: #f5f2ed;
+      text-align: center;
+    }
     .lb-author { font-weight: 700; font-size: 13.5px; color: #dfc9a3; }
     .lb-time { font-size: 11px; color: #aba59c; margin-left: 6px; }
     .lb-text { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: #ffffff; white-space: pre-line; }
@@ -772,9 +846,10 @@
   <div class="ambient-petals" id="ambientPetals" aria-hidden="true"></div>
   <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
 
-  <!-- INPUT FAIL ASAL TANPA KOMPRESI -->
-  <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
-  <input type="file" id="galleryInput" accept="image/*" hidden />
+  <!-- INPUT FAIL ASAL (FOTO, VIDEO, GALERI) -->
+  <input type="file" id="cameraPhotoInput" accept="image/*" capture="environment" hidden />
+  <input type="file" id="cameraVideoInput" accept="video/*" capture="environment" hidden />
+  <input type="file" id="galleryInput" accept="image/*,video/*" hidden />
 
   <div class="app">
     <svg class="torn-edge-left" preserveAspectRatio="none" viewBox="0 0 50 1000">
@@ -817,21 +892,29 @@
         </p>
 
         <div class="action-grid">
-          <button type="button" class="btn-capture" onclick="triggerCamera()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button type="button" class="btn-capture" onclick="triggerCameraPhoto()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
               <circle cx="12" cy="13" r="4"/>
             </svg>
-            Ambil Gambar
+            Foto
+          </button>
+
+          <button type="button" class="btn-capture" onclick="triggerCameraVideo()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="23 7 16 12 23 17 23 7"/>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+            Video
           </button>
 
           <button type="button" class="btn-pick" onclick="triggerGallery()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
               <circle cx="8.5" cy="8.5" r="1.5"/>
               <polyline points="21 15 16 10 5 21"/>
             </svg>
-            Pilih Galeri
+            Galeri
           </button>
         </div>
 
@@ -857,7 +940,6 @@
       </div>
 
       <div id="galleryContainer">
-        <!-- Skeleton Shimmer semasa loading awal -->
         <div class="photo-grid">
           <div class="skeleton-card"><div class="skeleton-box"></div><div class="skeleton-line"></div></div>
           <div class="skeleton-card"><div class="skeleton-box"></div><div class="skeleton-line"></div></div>
@@ -870,8 +952,9 @@
 
   <!-- BAR TERAPUNG BAWAH -->
   <div class="floating-bar">
-    <button type="button" class="fab-btn fab-primary" onclick="triggerCamera()">📸 Ambil Gambar</button>
-    <button type="button" class="fab-btn fab-secondary" onclick="triggerGallery()">🖼️ Muat Naik</button>
+    <button type="button" class="fab-btn fab-primary" onclick="triggerCameraPhoto()">📸 Foto</button>
+    <button type="button" class="fab-btn fab-primary" onclick="triggerCameraVideo()">🎥 Video</button>
+    <button type="button" class="fab-btn fab-secondary" onclick="triggerGallery()">🖼️ Galeri</button>
   </div>
 
   <!-- MODAL PRATONTON & HANTAR -->
@@ -884,9 +967,10 @@
 
       <form id="uploadForm" class="dialog-body">
         <div class="preview-frame">
-          <span class="file-info-pill" id="fileSizePill">Resolusi Asal</span>
-          <img id="previewImg" src="" alt="Pratonton gambar" />
-          <button type="button" class="change-photo-chip" onclick="triggerGallery()">Tukar Gambar</button>
+          <span class="file-info-pill" id="fileSizePill">Media</span>
+          <img id="previewImg" src="" alt="Pratonton gambar" style="display:none;" />
+          <video id="previewVideo" controls playsinline muted style="display:none;"></video>
+          <button type="button" class="change-photo-chip" onclick="triggerGallery()">Tukar</button>
         </div>
 
         <input
@@ -925,7 +1009,7 @@
     </div>
   </div>
 
-  <!-- LIGHTBOX -->
+  <!-- LIGHTBOX (SOKONG FOTO & VIDEO) -->
   <div class="lightbox" id="lightbox" onclick="handleLightboxBackdrop(event)">
     <div class="lb-top">
       <span class="lb-counter" id="lbCounter">1 / 1</span>
@@ -934,7 +1018,9 @@
 
     <div class="lb-stage" id="lbStage">
       <button type="button" class="lb-nav lb-prev" onclick="lbPrev(event)" aria-label="Sebelum">‹</button>
-      <img class="lb-img" id="lbImg" src="" alt="Gambar Tetamu" />
+      <img class="lb-img" id="lbImg" src="" alt="Gambar Tetamu" style="display:none;" />
+      <video class="lb-video" id="lbVideo" controls playsinline style="display:none;"></video>
+      <iframe class="lb-iframe" id="lbIframe" allow="autoplay; fullscreen" allowfullscreen style="display:none;"></iframe>
       <button type="button" class="lb-nav lb-next" onclick="lbNext(event)" aria-label="Seterusnya">›</button>
     </div>
 
@@ -949,6 +1035,7 @@
 
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyPz9Oc1Aj4aBUt2QG0cbK0LbPq7zz1haXVq8HfFaI4KFKzzuM_dlLHVeq4CMJk_UsH/exec';
+    const MAX_VIDEO_MB = 100; // Had saiz maksimum video (MB)
     const isInsideAppsScript = Boolean(window.google && google.script && google.script.run);
 
     // ================= 1. PARTIKEL BUNGA =================
@@ -1001,16 +1088,19 @@
       }
     }
 
-    // ================= 2. STATE & PEMILIHAN FAIL ASAL (ZERO COMPRESSION) =================
+    // ================= 2. STATE & PEMILIHAN FAIL (FOTO & VIDEO) =================
     let galleryItems = [];
     let selectedRawFile = null;
     let previewObjectUrl = '';
     let isUploading = false;
     let activeLightboxIdx = 0;
 
-    const cameraInput = document.getElementById('cameraInput');
+    const cameraPhotoInput = document.getElementById('cameraPhotoInput');
+    const cameraVideoInput = document.getElementById('cameraVideoInput');
     const galleryInput = document.getElementById('galleryInput');
     const guestNameInput = document.getElementById('guestName');
+    const previewImg = document.getElementById('previewImg');
+    const previewVideo = document.getElementById('previewVideo');
 
     try {
       const savedName = localStorage.getItem('PEARL_GUEST_NAME');
@@ -1024,14 +1114,19 @@
     }
 
     function formatBytes(bytes) {
-      if (!bytes) return 'Asal';
+      if (!bytes) return '';
       const mb = bytes / (1024 * 1024);
       return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
     }
 
-    function triggerCamera() {
-      cameraInput.value = '';
-      cameraInput.click();
+    function triggerCameraPhoto() {
+      cameraPhotoInput.value = '';
+      cameraPhotoInput.click();
+    }
+
+    function triggerCameraVideo() {
+      cameraVideoInput.value = '';
+      cameraVideoInput.click();
     }
 
     function triggerGallery() {
@@ -1039,20 +1134,46 @@
       galleryInput.click();
     }
 
-    cameraInput.addEventListener('change', onRawFilePicked);
+    cameraPhotoInput.addEventListener('change', onRawFilePicked);
+    cameraVideoInput.addEventListener('change', onRawFilePicked);
     galleryInput.addEventListener('change', onRawFilePicked);
 
     function onRawFilePicked(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
 
+      const isVideo = (file.type || '').startsWith('video/');
+      const isImage = (file.type || '').startsWith('image/');
+
+      if (!isImage && !isVideo) {
+        alert('Sila pilih fail gambar atau video sahaja.');
+        return;
+      }
+
+      if (isVideo && file.size > MAX_VIDEO_MB * 1024 * 1024) {
+        alert(`Saiz video melebihi had ${MAX_VIDEO_MB} MB (${formatBytes(file.size)}). Sila pilih video yang lebih pendek.`);
+        return;
+      }
+
       selectedRawFile = file;
 
       if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
       previewObjectUrl = URL.createObjectURL(file);
 
-      document.getElementById('previewImg').src = previewObjectUrl;
-      document.getElementById('fileSizePill').textContent = formatBytes(file.size);
+      if (isVideo) {
+        previewImg.style.display = 'none';
+        previewImg.src = '';
+        previewVideo.style.display = 'block';
+        previewVideo.src = previewObjectUrl;
+      } else {
+        previewVideo.pause();
+        previewVideo.style.display = 'none';
+        previewVideo.src = '';
+        previewImg.style.display = 'block';
+        previewImg.src = previewObjectUrl;
+      }
+
+      document.getElementById('fileSizePill').textContent = `${isVideo ? '🎥 Video' : '📸 Foto'} • ${formatBytes(file.size)}`;
       document.getElementById('uploadStatus').textContent = '';
       setProgress(false, 0, '');
       openUploadModal();
@@ -1065,6 +1186,7 @@
 
     function closeUploadModal() {
       if (isUploading) return;
+      previewVideo.pause();
       document.getElementById('uploadModal').classList.remove('open');
       document.body.classList.remove('modal-locked');
     }
@@ -1161,6 +1283,7 @@
       const caption = document.getElementById('guestCaption').value.trim();
       const statusEl = document.getElementById('uploadStatus');
       const submitBtn = document.getElementById('uploadSubmitBtn');
+      const isVideo = (selectedRawFile.type || '').startsWith('video/');
 
       if (!name) {
         statusEl.textContent = 'Sila masukkan nama anda.';
@@ -1180,15 +1303,16 @@
           name: name,
           caption: caption,
           origName: selectedRawFile.name,
-          mimeType: selectedRawFile.type || 'image/jpeg',
+          mimeType: selectedRawFile.type || (isVideo ? 'video/mp4' : 'image/jpeg'),
           origin: window.location.origin
         });
 
-        setProgress(true, 10, 'Memuat naik gambar...');
+        const labelText = isVideo ? 'Memuat naik video...' : 'Memuat naik gambar...';
+        setProgress(true, 10, labelText);
         const driveFileId = await uploadBinaryDirectToDrive(
           session.uploadUrl,
           selectedRawFile,
-          pct => setProgress(true, Math.max(10, pct), 'Memuat naik gambar...')
+          pct => setProgress(true, Math.max(10, pct), labelText)
         );
 
         setProgress(true, 99, 'Menyiapkan paparan galeri...');
@@ -1201,6 +1325,7 @@
 
         if (newItem) {
           newItem.localPreview = previewObjectUrl;
+          previewObjectUrl = ''; // Kekalkan URL untuk paparan lokal kad baharu
           galleryItems.unshift(newItem);
           renderGallery();
         }
@@ -1212,7 +1337,7 @@
         isUploading = false;
         submitBtn.disabled = false;
         setProgress(false, 0, '');
-        statusEl.textContent = err.message || 'Gagal memuat naik gambar. Sila cuba lagi.';
+        statusEl.textContent = err.message || 'Gagal memuat naik. Sila cuba lagi.';
       }
     });
 
@@ -1223,13 +1348,13 @@
 
       countEl.textContent = galleryItems.length
         ? `${galleryItems.length} momen indah dikongsi`
-        : 'Belum ada gambar dikongsi';
+        : 'Belum ada foto atau video dikongsi';
 
       if (!galleryItems.length) {
         container.innerHTML = `
           <div class="state-box">
-            Belum ada gambar dimuat naik lagi.<br>
-            Jadilah tetamu pertama yang berkongsi momen indah hari ini! 📸
+            Belum ada foto atau video dimuat naik lagi.<br>
+            Jadilah tetamu pertama yang berkongsi momen indah hari ini! 📸🎥
           </div>
         `;
         return;
@@ -1238,17 +1363,36 @@
       container.innerHTML = `
         <div class="photo-grid">
           ${galleryItems.map((item, idx) => {
-            const displayThumb = item.localPreview || item.thumbUrl;
+            const isVideo = item.mediaType === 'video';
+            let mediaHtml = '';
+
+            if (isVideo && item.localPreview) {
+              mediaHtml = `<video src="${esc(item.localPreview)}" muted playsinline preload="metadata"></video>`;
+            } else {
+              const displayThumb = item.localPreview || item.thumbUrl;
+              mediaHtml = `
+                <img
+                  src="${esc(displayThumb)}"
+                  alt="Media daripada ${esc(item.name)}"
+                  loading="lazy"
+                  onload="this.classList.add('loaded')"
+                  onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${esc(item.fallbackUrl || item.fullUrl)}';}else{this.style.display='none';}"
+                />
+              `;
+            }
+
             return `
               <article class="polaroid-card" onclick="openLightbox(${idx})">
                 <div class="polaroid-thumb-wrap">
-                  <img
-                    src="${esc(displayThumb)}"
-                    alt="Gambar daripada ${esc(item.name)}"
-                    loading="lazy"
-                    onload="this.classList.add('loaded')"
-                    onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${esc(item.fallbackUrl || item.fullUrl)}';}"
-                  />
+                  ${mediaHtml}
+                  ${isVideo ? `
+                    <span class="video-tag-corner">VIDEO</span>
+                    <div class="video-badge-play">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="6 4 20 12 6 20 6 4"/>
+                      </svg>
+                    </div>
+                  ` : ''}
                 </div>
                 <div class="polaroid-meta">
                   <div class="polaroid-author">${esc(item.name)}</div>
@@ -1294,7 +1438,21 @@
       }
     }
 
-    // ================= 5. LIGHTBOX =================
+    // ================= 5. LIGHTBOX (FOTO & VIDEO) =================
+    const lbImg = document.getElementById('lbImg');
+    const lbVideo = document.getElementById('lbVideo');
+    const lbIframe = document.getElementById('lbIframe');
+
+    function resetLightboxMedia() {
+      lbImg.style.display = 'none';
+      lbImg.src = '';
+      lbVideo.pause();
+      lbVideo.style.display = 'none';
+      lbVideo.src = '';
+      lbIframe.style.display = 'none';
+      lbIframe.src = '';
+    }
+
     function openLightbox(idx) {
       if (!galleryItems[idx]) return;
       activeLightboxIdx = idx;
@@ -1304,6 +1462,7 @@
     }
 
     function closeLightbox() {
+      resetLightboxMedia();
       document.getElementById('lightbox').classList.remove('open');
       document.body.classList.remove('modal-locked');
     }
@@ -1315,15 +1474,30 @@
     function syncLightbox() {
       const item = galleryItems[activeLightboxIdx];
       if (!item) return;
-      const imgEl = document.getElementById('lbImg');
-      imgEl.dataset.fb = '0';
-      imgEl.onerror = function() {
-        if (this.dataset.fb !== '1') {
-          this.dataset.fb = '1';
-          this.src = item.fallbackUrl || item.thumbUrl;
+
+      resetLightboxMedia();
+
+      if (item.mediaType === 'video') {
+        if (item.localPreview) {
+          lbVideo.style.display = 'block';
+          lbVideo.src = item.localPreview;
+          lbVideo.play().catch(() => {});
+        } else {
+          lbIframe.style.display = 'block';
+          lbIframe.src = item.previewUrl;
         }
-      };
-      imgEl.src = item.localPreview || item.fullUrl || item.thumbUrl;
+      } else {
+        lbImg.style.display = 'block';
+        lbImg.dataset.fb = '0';
+        lbImg.onerror = function() {
+          if (this.dataset.fb !== '1') {
+            this.dataset.fb = '1';
+            this.src = item.fallbackUrl || item.thumbUrl;
+          }
+        };
+        lbImg.src = item.localPreview || item.fullUrl || item.thumbUrl;
+      }
+
       document.getElementById('lbCounter').textContent = `${activeLightboxIdx + 1} / ${galleryItems.length}`;
       document.getElementById('lbAuthor').textContent = item.name;
       document.getElementById('lbTime').textContent = item.createdAt ? `• ${item.createdAt}` : '';
