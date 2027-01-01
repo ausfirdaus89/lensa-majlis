@@ -473,7 +473,7 @@
       line-height: 1.6;
     }
 
-  /* ================= BAR TERAPUNG BAWAH (PURE CLEAR iOS LIQUID GLASS + SHIMMER) ================= */
+    /* ================= BAR TERAPUNG BAWAH (TRUE iOS LIQUID GLASS) ================= */
     .floating-bar {
       box-sizing: border-box;
       position: fixed;
@@ -481,55 +481,66 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 80;
-      /* Saiz & susunan 3 lajur diselaraskan 1:1 dengan .action-grid di atas */
       width: clamp(276px, calc(100% - 75px), 394px);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       padding: 6px;
       border-radius: 999px;
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.34) 0%,
-        rgba(255, 255, 255, 0.12) 50%,
-        rgba(255, 255, 255, 0.26) 100%
+      /* Tengah hampir jernih sepenuhnya supaya gambar belakang nampak menerusi kaca */
+      background: radial-gradient(
+        130% 140% at 50% 0%,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.03) 52%,
+        rgba(255, 255, 255, 0.1) 100%
       );
-      -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.06);
-      backdrop-filter: blur(28px) saturate(200%) brightness(1.06);
-      border: 1px solid rgba(255, 255, 255, 0.68);
+      /* Blur nipis + kontras tinggi = efek biasan air jernih, bukan kabus frosted */
+      -webkit-backdrop-filter: blur(5px) saturate(185%) contrast(1.08) brightness(1.03);
+      backdrop-filter: blur(5px) saturate(185%) contrast(1.08) brightness(1.03);
+      border: none;
       box-shadow:
-        0 16px 38px rgba(15, 18, 24, 0.16),
-        0 4px 12px rgba(15, 18, 24, 0.08),
-        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
-        inset 0 -1.5px 2px rgba(255, 255, 255, 0.45),
-        inset 0 0 18px rgba(255, 255, 255, 0.22);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        /* Bayang terapung & pantulan cahaya bawah (caustic shadow) */
+        0 14px 30px rgba(20, 18, 14, 0.16),
+        0 3px 8px rgba(20, 18, 14, 0.08),
+        /* Garis mikro gelap halus supaya sempadan kaca timbul atas latar krim cerah */
+        0 0 0 0.5px rgba(60, 52, 40, 0.14),
+        /* Ketebalan lengkung kanta air (meniscus dalam) */
+        inset 0 2px 3px rgba(255, 255, 255, 0.85),
+        inset 0 -2px 4px rgba(35, 30, 22, 0.1),
+        inset 0 0 10px rgba(255, 255, 255, 0.12);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
 
-    /* Kapsul utama ikut memantulkan sedikit cahaya bila mana-mana butang ditekan */
-    .floating-bar:has(.fab-btn:active) {
-      border-color: rgba(255, 255, 255, 0.92);
-      box-shadow:
-        0 16px 38px rgba(15, 18, 24, 0.18),
-        0 0 18px rgba(255, 255, 255, 0.35),
-        inset 0 1.5px 2px rgba(255, 255, 255, 1),
-        inset 0 -1.5px 2px rgba(255, 255, 255, 0.55);
-    }
-
-    /* Pantulan lengkung kaca statik pada permukaan kapsul utama */
+    /* Cincin cahaya menyerong (Fresnel Rim) di bibir kapsul sahaja — tengah kekal jernih */
     .floating-bar::before {
       content: "";
       position: absolute;
-      inset: 1px;
+      inset: 0;
       border-radius: 999px;
+      padding: 1.3px;
       background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.52) 0%,
-        rgba(255, 255, 255, 0.06) 45%,
-        rgba(255, 255, 255, 0) 100%
+        135deg,
+        rgba(255, 255, 255, 0.98) 0%,
+        rgba(255, 255, 255, 0.22) 34%,
+        rgba(255, 255, 255, 0.1) 66%,
+        rgba(255, 255, 255, 0.92) 100%
       );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
       pointer-events: none;
-      z-index: 0;
+      z-index: 2;
+    }
+
+    .floating-bar:has(.fab-btn:active) {
+      box-shadow:
+        0 14px 32px rgba(20, 18, 14, 0.18),
+        0 0 16px rgba(255, 255, 255, 0.35),
+        0 0 0 0.5px rgba(60, 52, 40, 0.12),
+        inset 0 2px 4px rgba(255, 255, 255, 1),
+        inset 0 -2px 4px rgba(35, 30, 22, 0.08);
     }
 
     .fab-btn,
@@ -547,18 +558,23 @@
       min-height: 46px;
       padding: 10px 8px;
       border-radius: 999px;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.48) 0%,
-        rgba(255, 255, 255, 0.2) 100%
+      /* Titisan kaca jernih: lutsinar di tengah, cuma berkilau tipis di lengkung atas & bawah */
+      background: radial-gradient(
+        120% 110% at 50% 0%,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.03) 50%,
+        rgba(255, 255, 255, 0.14) 100%
       );
       color: #1d1d1f;
-      text-shadow: 0 1px 6px rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      text-shadow:
+        0 0 10px rgba(255, 255, 255, 0.95),
+        0 1px 2px rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.48);
       box-shadow:
-        0 4px 10px rgba(15, 18, 24, 0.07),
-        inset 0 1.2px 1px rgba(255, 255, 255, 0.95),
-        inset 0 -1px 1.5px rgba(255, 255, 255, 0.4);
+        0 2px 6px rgba(20, 18, 14, 0.06),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+        inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.5),
+        inset 0 -4px 7px rgba(35, 30, 22, 0.06);
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 12px;
       font-weight: 600;
@@ -572,7 +588,7 @@
         box-shadow 0.2s ease;
     }
 
-    /* 1. Biasan cahaya mekar dari bibir kaca sebaik jari menyentuh butang */
+    /* 1. Biasan cahaya air mekar dari bibir kaca masa jari sentuh */
     .fab-btn::before {
       content: "";
       position: absolute;
@@ -580,9 +596,9 @@
       border-radius: inherit;
       background: radial-gradient(
         circle at 50% 0%,
-        rgba(255, 255, 255, 0.95) 0%,
-        rgba(238, 248, 255, 0.42) 48%,
-        rgba(255, 255, 255, 0) 82%
+        rgba(255, 255, 255, 0.85) 0%,
+        rgba(225, 244, 255, 0.32) 48%,
+        rgba(255, 255, 255, 0) 80%
       );
       opacity: 0;
       transform: scale(0.75) translateY(-20%);
@@ -592,23 +608,23 @@
         opacity 0.3s ease;
     }
 
-    /* 2. Jalur pantulan cahaya bergerak (Liquid Glass Shimmer) melintasi butang */
+    /* 2. Jalur pantulan cahaya bergerak melintasi permukaan kaca */
     .fab-btn::after {
       content: "";
       position: absolute;
       top: -25%;
       bottom: -25%;
       left: 0;
-      width: 65%;
+      width: 60%;
       background: linear-gradient(
         105deg,
         rgba(255, 255, 255, 0) 0%,
-        rgba(232, 246, 255, 0.45) 28%,
-        rgba(255, 255, 255, 0.96) 50%,
-        rgba(255, 248, 238, 0.45) 72%,
+        rgba(220, 242, 255, 0.38) 28%,
+        rgba(255, 255, 255, 0.95) 50%,
+        rgba(255, 246, 232, 0.38) 72%,
         rgba(255, 255, 255, 0) 100%
       );
-      transform: translate3d(195%, 0, 0) skewX(-22deg);
+      transform: translate3d(200%, 0, 0) skewX(-22deg);
       opacity: 0;
       pointer-events: none;
       transition:
@@ -617,25 +633,27 @@
     }
 
     .fab-btn:hover {
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.62) 0%,
-        rgba(255, 255, 255, 0.3) 100%
+      background: radial-gradient(
+        120% 110% at 50% 0%,
+        rgba(255, 255, 255, 0.4) 0%,
+        rgba(255, 255, 255, 0.08) 50%,
+        rgba(255, 255, 255, 0.2) 100%
       );
     }
 
     .fab-btn:active {
       transform: scale(0.94);
-      border-color: rgba(255, 255, 255, 0.98);
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.68) 0%,
-        rgba(255, 255, 255, 0.38) 100%
+      border-color: rgba(255, 255, 255, 0.92);
+      background: radial-gradient(
+        120% 110% at 50% 0%,
+        rgba(255, 255, 255, 0.45) 0%,
+        rgba(255, 255, 255, 0.12) 52%,
+        rgba(255, 255, 255, 0.26) 100%
       );
       box-shadow:
         0 2px 8px rgba(15, 18, 24, 0.08),
         0 0 14px rgba(255, 255, 255, 0.45),
-        inset 0 1.5px 2px rgba(255, 255, 255, 1);
+        inset 0 2px 2px rgba(255, 255, 255, 1);
     }
 
     .fab-btn:active::before {
@@ -647,11 +665,11 @@
     }
 
     .fab-btn:active::after {
-      transform: translate3d(-85%, 0, 0) skewX(-22deg);
+      transform: translate3d(-90%, 0, 0) skewX(-22deg);
       opacity: 1;
       transition: 0s;
     }
-    
+
     /* ================= MODAL MUAT NAIK + LIVE PROGRESS BAR ================= */
     .modal-overlay {
       position: fixed;
