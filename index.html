@@ -473,7 +473,7 @@
       line-height: 1.6;
     }
 
-    /* ================= BAR TERAPUNG BAWAH (iOS LIQUID GLASS) ================= */
+   /* ================= BAR TERAPUNG BAWAH (PURE CLEAR iOS LIQUID GLASS) ================= */
     .floating-bar {
       position: fixed;
       bottom: calc(16px + var(--safe-bottom));
@@ -487,23 +487,22 @@
       border-radius: 999px;
       background: linear-gradient(
         135deg,
-        rgba(255, 255, 255, 0.44) 0%,
-        rgba(255, 255, 255, 0.18) 52%,
-        rgba(248, 244, 236, 0.34) 100%
+        rgba(255, 255, 255, 0.32) 0%,
+        rgba(255, 255, 255, 0.12) 50%,
+        rgba(255, 255, 255, 0.24) 100%
       );
-      -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.05);
-      backdrop-filter: blur(24px) saturate(190%) brightness(1.05);
-      border: 1px solid rgba(255, 255, 255, 0.68);
+      -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.06);
+      backdrop-filter: blur(28px) saturate(200%) brightness(1.06);
+      border: 1px solid rgba(255, 255, 255, 0.65);
       box-shadow:
-        0 16px 36px rgba(42, 36, 28, 0.18),
-        0 4px 12px rgba(42, 36, 28, 0.08),
-        0 0 0 0.5px rgba(140, 119, 83, 0.18),
+        0 16px 38px rgba(15, 18, 24, 0.16),
+        0 4px 12px rgba(15, 18, 24, 0.08),
         inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
         inset 0 -1.5px 2px rgba(255, 255, 255, 0.45),
-        inset 0 0 16px rgba(255, 255, 255, 0.25);
+        inset 0 0 18px rgba(255, 255, 255, 0.22);
     }
 
-    /* Kilauan lengkung kaca di bahagian atas kapsul */
+    /* Pantulan cahaya melengkung pada permukaan kapsul utama */
     .floating-bar::before {
       content: "";
       position: absolute;
@@ -511,15 +510,17 @@
       border-radius: 999px;
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.55) 0%,
-        rgba(255, 255, 255, 0.08) 46%,
+        rgba(255, 255, 255, 0.52) 0%,
+        rgba(255, 255, 255, 0.06) 45%,
         rgba(255, 255, 255, 0) 100%
       );
       pointer-events: none;
       z-index: 0;
     }
 
-    .fab-btn {
+    .fab-btn,
+    .fab-primary,
+    .fab-secondary {
       position: relative;
       z-index: 1;
       display: inline-flex;
@@ -527,6 +528,18 @@
       gap: 5px;
       padding: 9px 14px;
       border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.48) 0%,
+        rgba(255, 255, 255, 0.2) 100%
+      );
+      color: #1d1d1f;
+      text-shadow: 0 1px 6px rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        0 4px 10px rgba(15, 18, 24, 0.07),
+        inset 0 1.2px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.4);
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
@@ -534,41 +547,25 @@
       white-space: nowrap;
       transition:
         transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
-        box-shadow 0.2s ease,
-        background 0.2s ease;
+        background 0.18s ease,
+        box-shadow 0.18s ease;
+    }
+
+    .fab-btn:hover {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.62) 0%,
+        rgba(255, 255, 255, 0.3) 100%
+      );
     }
 
     .fab-btn:active {
       transform: scale(0.93);
-    }
-
-    .fab-primary {
       background: linear-gradient(
         180deg,
-        rgba(176, 154, 116, 0.78) 0%,
-        rgba(136, 114, 78, 0.84) 100%
+        rgba(255, 255, 255, 0.7) 0%,
+        rgba(255, 255, 255, 0.42) 100%
       );
-      color: #ffffff;
-      text-shadow: 0 1px 2px rgba(55, 44, 28, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.48);
-      box-shadow:
-        0 4px 12px rgba(112, 92, 58, 0.22),
-        inset 0 1.2px 1px rgba(255, 255, 255, 0.65),
-        inset 0 -1px 1.5px rgba(80, 64, 40, 0.22);
-    }
-
-    .fab-secondary {
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.68) 0%,
-        rgba(255, 255, 255, 0.38) 100%
-      );
-      color: #6e5b3e;
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      box-shadow:
-        0 4px 10px rgba(60, 54, 44, 0.08),
-        inset 0 1.2px 1px rgba(255, 255, 255, 0.95),
-        inset 0 -1px 1.5px rgba(166, 144, 106, 0.18);
     }
     
     /* ================= MODAL MUAT NAIK + LIVE PROGRESS BAR ================= */
